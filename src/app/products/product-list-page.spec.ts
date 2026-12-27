@@ -1,6 +1,6 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Product, StorePrice } from './product';
+import { Badge, Product, StorePrice } from './product';
 import { ProductListPage } from './product-list-page';
 
 const NORMAL_STORE: StorePrice = {
@@ -56,13 +56,47 @@ describe('ProductListPage', () => {
     expect(page.querySelector('a')?.href).toBe('https://shop.example/butter');
   });
 
-  it('shows every store of a product', async () => {
-    const billa = { ...NORMAL_STORE, retailerCode: 'BILLA', retailerName: 'BILLA', price: 1.79 };
+  it('shows every product and store with its own values', async () => {
+    const billa: StorePrice = {
+      retailerCode: 'BILLA',
+      retailerName: 'BILLA',
+      url: 'https://billa.example/butter',
+      price: 1.79,
+      observedOn: '2026-12-25',
+      badge: { type: 'HIGHER_THAN_USUAL', usualPrice: 1.5, percentBelowUsual: -19.3 },
+    };
+    const milk = { ...butter([{ ...NORMAL_STORE, price: 0.99 }]), slug: 'milk', name: 'Milch' };
 
-    const text = await answerWith([butter([NORMAL_STORE, billa])]);
+    const text = await answerWith([butter([NORMAL_STORE, billa]), milk]);
 
-    expect(text).toContain('SPAR €1.50 on');
-    expect(text).toContain('BILLA €1.79 on');
+    expect(text).toContain('SPAR €1.50 on 26 Dec 2026 Around its normal price');
+    expect(text).toContain('BILLA €1.79 on 25 Dec 2026 Higher than usual');
+    expect(text).toContain('Milch');
+    expect(text).toContain('€0.99');
+    expect([...page.querySelectorAll('a')].map((link) => link.href)).toEqual([
+      'https://shop.example/butter',
+      'https://billa.example/butter',
+      'https://shop.example/butter',
+    ]);
+  });
+
+  it('shows an old price without calling it missing', async () => {
+    const badge: Badge = { type: 'NO_CURRENT_PRICE', usualPrice: null, percentBelowUsual: null };
+
+    const text = await answerWith([butter([{ ...NORMAL_STORE, observedOn: '2026-10-05', badge }])]);
+
+    expect(text).toContain("€1.50 on 5 Oct 2026 Can't judge this price");
+  });
+
+  it('shows a stored price of zero as it is', async () => {
+    expect(await answerWith([butter([{ ...NORMAL_STORE, price: 0 }])])).toContain('€0.00');
+  });
+
+  it('shows a store without a link', async () => {
+    const text = await answerWith([butter([{ ...NORMAL_STORE, url: null }])]);
+
+    expect(text).toContain('SPAR €1.50');
+    expect(page.querySelector('a')).toBeNull();
   });
 
   it('never shows a missing price as zero', async () => {
@@ -93,8 +127,9 @@ describe('ProductListPage', () => {
 
     page.querySelector('button')?.click();
     fixture.detectChanges();
+    expect(page.querySelector('[role=alert]')).toBeNull();
+    expect(page.querySelector('[role=status]')?.textContent).toContain('Loading');
 
     expect(await answerWith([butter([NORMAL_STORE])])).toContain('Butter');
-    expect(page.querySelector('[role=alert]')).toBeNull();
   });
 });

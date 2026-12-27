@@ -15,6 +15,7 @@ export function badgeLabel(badge: Badge): string {
     case 'STILL_LEARNING':
       return 'Still learning this price';
     case 'NO_CURRENT_PRICE':
-      return 'No current price';
+    default:
+      return "Can't judge this price";
   }
 }
