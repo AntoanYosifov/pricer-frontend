@@ -1,19 +1,21 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
-import { routes } from './app.routes';
+import { Router } from '@angular/router';
+import { App } from './app';
+import { appConfig } from './app.config';
 
-describe('routes', () => {
+describe('App', () => {
   it.each(['/', '/no-such-page'])('shows the product list at %s', async (url) => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClientTesting()],
+      providers: [...appConfig.providers, provideHttpClientTesting()],
     });
+    const fixture = TestBed.createComponent(App);
 
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(url);
+    await TestBed.inject(Router).navigateByUrl(url);
+    fixture.detectChanges();
 
     TestBed.inject(HttpTestingController).expectOne('/api/products');
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Pricer');
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('h1')?.textContent).toBe('Pricer');
   });
 });
