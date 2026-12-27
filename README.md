@@ -40,12 +40,12 @@ git config core.hooksPath .githooks
 
 ## Rules the code enforces
 
-Each rule fails the lint step with a message that says how to fix it.
+Each rule fails the lint step.
 
-- **Features stay apart.** A folder in `src/app/` doesn't import from another one. Only the files directly in `src/app/` combine them.
+- **Features stay apart.** A folder in `src/app/` doesn't import from another one. Code that two features need goes to `src/app/shared/`, and the files directly in `src/app/` combine features.
 - **Only `*-api.ts` files talk to the backend.**
 - **No manual `subscribe()` and no timers.** Both are easy to leak. Data is loaded with `httpResource()`.
-- **No `any`**, and every `switch` over a fixed set of values covers all of them.
+- **No `any`**, also not in templates, and every `switch` over a fixed set of values covers all of them.
 
 ## Data and legal
 
