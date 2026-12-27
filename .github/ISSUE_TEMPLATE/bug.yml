@@ -1,0 +1,30 @@
+name: Bug
+description: Something behaves differently from how it should
+title: 'fix: '
+labels: ['type: bug']
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: What the page showed. Include the address, the product, and the browser and device.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot, console output or API answer

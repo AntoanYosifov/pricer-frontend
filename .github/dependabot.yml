@@ -18,6 +18,9 @@ updates:
     commit-message:
       prefix: 'chore'
       include: 'scope'
+    labels:
+      - 'type: chore'
+      - 'area: infra'
 
   - package-ecosystem: 'github-actions'
     directory: '/'
@@ -33,3 +36,6 @@ updates:
     commit-message:
       prefix: 'ci'
       include: 'scope'
+    labels:
+      - 'type: chore'
+      - 'area: infra'
