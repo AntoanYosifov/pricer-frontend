@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+
+reviews:
+  profile: chill
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - '!package-lock.json'
+  path_instructions:
+    - path: 'src/app/**'
+      instructions: |
+        Prices are only displayed. Flag any arithmetic on a price: calculations belong in the backend.
+        A missing price must never show as 0, and an old price must always show its date.
+        Loading, empty and error states must each be visible to the user. Flag an error that is swallowed.
+        Badge texts are neutral facts. Flag wording that accuses a shop, such as "fake".
+    - path: 'src/**/*.spec.ts'
+      instructions: |
+        Tests never hit the network. Fields of the same type get different values, so that a mix-up fails.
+    - path: '.github/workflows/**'
+      instructions: |
+        Every `uses:` is pinned to a full 40-character commit SHA with a `# vX.Y.Z` comment.
+        Flag tags and branches. Flag permissions broader than the job needs.
+
+chat:
+  auto_reply: true

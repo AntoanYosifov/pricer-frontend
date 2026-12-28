@@ -1,0 +1,41 @@
+<main>
+  <h1>Pricer</h1>
+
+  @if (products.hasValue()) {
+    <ul>
+      @for (product of products.value(); track product.slug) {
+        <li>
+          <h2>{{ product.name }}</h2>
+          @for (store of product.stores; track store.retailerCode) {
+            <p>
+              @if (store.url) {
+                <a [href]="store.url">{{ store.retailerName }}</a>
+              } @else {
+                {{ store.retailerName }}
+              }
+              <br />
+              @if (store.price !== null) {
+                {{ store.price | currency: 'EUR' }} on {{ store.observedOn | date: 'd MMM y' }}
+                <br />
+                {{ badgeLabel(store.badge) }}
+              } @else if (store.observedOn !== null) {
+                Unavailable on {{ store.observedOn | date: 'd MMM y' }}
+              } @else {
+                No recent price
+              }
+            </p>
+          } @empty {
+            <p>No store tracked yet</p>
+          }
+        </li>
+      } @empty {
+        <li>No products yet</li>
+      }
+    </ul>
+  } @else if (products.isLoading()) {
+    <p role="status">Loading prices…</p>
+  } @else {
+    <p role="alert">The prices could not be loaded.</p>
+    <button type="button" (click)="products.reload()">Try again</button>
+  }
+</main>
