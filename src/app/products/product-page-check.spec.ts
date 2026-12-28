@@ -70,10 +70,56 @@ describe('toProductPage', () => {
     expect(() => toProductPage(withRenamed(field))).toThrow(`${place} is missing`);
   });
 
-  it('refuses a price sent as text', () => {
-    const text = JSON.stringify(PAGE).replace('"price":1.5', '"price":"1.5"');
+  /** The page with one value replaced in the last store of the last product, so that a check of only the first one fails. */
+  function withLast(
+    change: (last: { product: object; store: object; badge: object }) => void,
+  ): unknown {
+    const page = structuredClone({ ...PAGE, products: [PAGE.products[0], PAGE.products[0]] });
+    const product = structuredClone(PAGE.products[0]);
+    const store = structuredClone(product?.stores[0]);
+    if (!product || !store) throw new Error('the sample needs a product with a store');
+    product.stores.push(store);
+    page.products[1] = product;
+    change({ product, store, badge: store.badge });
+    return page;
+  }
 
-    expect(() => toProductPage(JSON.parse(text))).toThrow('stores[0].price');
+  it('accepts several products and stores', () => {
+    expect(() => toProductPage(withLast(() => undefined))).not.toThrow();
+  });
+
+  it.each<[string, unknown]>([
+    ['name', null],
+    ['name', 7],
+    ['stores', null],
+    ['stores', {}],
+  ])('refuses a product whose %s is %j', (field, value) => {
+    const page = withLast(({ product }) => Object.assign(product, { [field]: value }));
+
+    expect(() => toProductPage(page)).toThrow(`answer.products[1].${field} is missing`);
+  });
+
+  it.each<[string, unknown]>([
+    ['retailerName', null],
+    ['price', '1.5'],
+    ['price', true],
+    ['observedOn', '26.12.2026'],
+    ['observedOn', '20261226'],
+    ['badge', null],
+  ])('refuses a store whose %s is %j', (field, value) => {
+    const page = withLast(({ store }) => Object.assign(store, { [field]: value }));
+
+    expect(() => toProductPage(page)).toThrow(`answer.products[1].stores[1].${field} is missing`);
+  });
+
+  it('refuses a badge without a type', () => {
+    const page = withLast(({ badge }) => Object.assign(badge, { type: null }));
+
+    expect(() => toProductPage(page)).toThrow('answer.products[1].stores[1].badge.type is missing');
+  });
+
+  it('refuses a page count that is null', () => {
+    expect(() => toProductPage({ ...PAGE, totalPages: null })).toThrow('answer.totalPages');
   });
 
   it.each([[null], [[]], ['text']])('refuses %j', (body) => {
