@@ -1,6 +1,7 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Badge, Product, StorePrice } from './product';
+import { provideRouter } from '@angular/router';
+import { Badge, Product, ProductPage, StorePrice } from './product';
 import { ProductListPage } from './product-list-page';
 
 const NORMAL_STORE: StorePrice = {
@@ -22,7 +23,7 @@ describe('ProductListPage', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProductListPage);
     page = fixture.nativeElement as HTMLElement;
@@ -30,13 +31,36 @@ describe('ProductListPage', () => {
   });
 
   afterEach(() => {
-    http.verify();
+    http.verify({ ignoreCancelled: true });
   });
 
-  async function answerWith(products: Product[]): Promise<string> {
-    http.expectOne('/api/products').flush(products);
+  /** One full answer: the first page of one, unless a test says otherwise. */
+  async function answerWith(
+    products: Product[],
+    overrides: Partial<ProductPage> = {},
+  ): Promise<string> {
+    const body: ProductPage = {
+      products,
+      page: 0,
+      size: 20,
+      totalProducts: products.length,
+      totalPages: products.length > 0 ? 1 : 0,
+      ...overrides,
+    };
+    http.expectOne(`/api/products?page=${String(body.page)}`).flush(body);
     await fixture.whenStable();
+    return shownText();
+  }
+
+  function shownText(): string {
     return page.textContent.replace(/\s+/g, ' ');
+  }
+
+  function pageLinks(): (string | null)[][] {
+    return [...page.querySelectorAll('nav a')].map((link) => [
+      link.textContent,
+      link.getAttribute('href'),
+    ]);
   }
 
   it('says it is loading until the answer arrives', async () => {
@@ -121,7 +145,9 @@ describe('ProductListPage', () => {
   });
 
   it('shows an error and loads again on request', async () => {
-    http.expectOne('/api/products').flush('down', { status: 502, statusText: 'Bad Gateway' });
+    http
+      .expectOne('/api/products?page=0')
+      .flush('down', { status: 502, statusText: 'Bad Gateway' });
     await fixture.whenStable();
     expect(page.querySelector('[role=alert]')?.textContent).toContain('could not be loaded');
 
@@ -131,5 +157,55 @@ describe('ProductListPage', () => {
     expect(page.querySelector('[role=status]')?.textContent).toContain('Loading');
 
     expect(await answerWith([butter([NORMAL_STORE])])).toContain('Butter');
+  });
+
+  it('links to the next page from the first one', async () => {
+    const text = await answerWith([butter([])], { totalProducts: 50, totalPages: 3 });
+
+    expect(text).toContain('Page 1 of 3 (50 products)');
+    expect(pageLinks()).toEqual([['Next', '/?page=2']]);
+  });
+
+  it('drops the answer for a page the reader has already left', async () => {
+    const firstPage = http.expectOne('/api/products?page=0');
+
+    fixture.componentRef.setInput('page', '2');
+    fixture.detectChanges();
+
+    expect(firstPage.cancelled).toBe(true);
+    await answerWith([butter([])], { page: 1, totalProducts: 21, totalPages: 2 });
+  });
+
+  it('links both ways from a page in the middle', async () => {
+    fixture.componentRef.setInput('page', '2');
+    fixture.detectChanges();
+
+    const text = await answerWith([butter([])], { page: 1, totalProducts: 50, totalPages: 3 });
+
+    expect(text).toContain('Page 2 of 3');
+    expect(pageLinks()).toEqual([
+      ['Previous', '/?page=1'],
+      ['Next', '/?page=3'],
+    ]);
+  });
+
+  it('has no next page after the last one', async () => {
+    fixture.componentRef.setInput('page', '3');
+    fixture.detectChanges();
+
+    await answerWith([butter([])], { page: 2, totalProducts: 50, totalPages: 3 });
+
+    expect(pageLinks()).toEqual([['Previous', '/?page=2']]);
+  });
+
+  it('leads back from a page that does not exist', async () => {
+    fixture.componentRef.setInput('page', '9');
+    fixture.detectChanges();
+
+    const text = await answerWith([], { page: 8, totalProducts: 50, totalPages: 3 });
+
+    expect(text).toContain("This page doesn't exist");
+    expect(page.querySelector('a')?.getAttribute('href')).toBe('/');
+    expect(page.querySelector('nav')).toBeNull();
   });
 });
