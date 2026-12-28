@@ -32,6 +32,7 @@ describe('ProductListPage', () => {
 
   afterEach(() => {
     http.verify({ ignoreCancelled: true });
+    vi.restoreAllMocks();
   });
 
   /** One full answer: the first page of one, unless a test says otherwise. */
@@ -266,10 +267,28 @@ describe('ProductListPage', () => {
   it.each([[[]], [{}], [null], [{ products: [] }]])(
     'shows the error state when the answer is %j and not a page',
     async (body) => {
+      vi.spyOn(console, 'error').mockReturnValue();
       http.expectOne('/api/products?page=0').flush(body);
       await fixture.whenStable();
 
       expect(shownText()).toContain('could not be loaded');
     },
   );
+
+  it('shows the error state when a field inside a product was renamed', async () => {
+    const logged = vi.spyOn(console, 'error').mockReturnValue();
+    const { stores, ...rest } = butter([NORMAL_STORE]);
+    http.expectOne('/api/products?page=0').flush({
+      products: [{ ...rest, shops: stores }],
+      page: 0,
+      size: 20,
+      totalProducts: 1,
+      totalPages: 1,
+    });
+    await fixture.whenStable();
+
+    expect(shownText()).toContain('could not be loaded');
+    expect(shownText()).not.toContain('No store tracked yet');
+    expect(String(logged.mock.calls[0]?.[0])).toContain('answer.products[0].stores is missing');
+  });
 });
