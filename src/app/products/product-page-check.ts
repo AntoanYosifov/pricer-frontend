@@ -6,6 +6,10 @@ type Check = (value: unknown, place: string) => void;
 const text: Check = (value, place) => {
   if (typeof value !== 'string') fail(place);
 };
+/** A date in another format would break the page while it draws, or show a wrong day. */
+const isoDate: Check = (value, place) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) fail(place);
+};
 const number: Check = (value, place) => {
   if (typeof value !== 'number') fail(place);
 };
@@ -36,7 +40,7 @@ function fieldsOf<T>(checks: Record<keyof T, Check>): Check {
 }
 
 function fail(place: string): never {
-  throw new Error(`Unexpected answer from the backend: ${place} is missing or has another type`);
+  throw new Error(`Unexpected answer from the backend: ${place} is missing or has another form`);
 }
 
 const checkProductPage = fieldsOf<ProductPage>({
@@ -52,7 +56,7 @@ const checkProductPage = fieldsOf<ProductPage>({
           retailerName: text,
           url: orNull(text),
           price: orNull(number),
-          observedOn: orNull(text),
+          observedOn: orNull(isoDate),
           badge: fieldsOf<Badge>({
             // Any text: a badge type the backend adds later has its own neutral label.
             type: text,
