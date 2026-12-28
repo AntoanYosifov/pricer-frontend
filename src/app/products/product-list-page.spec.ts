@@ -208,4 +208,68 @@ describe('ProductListPage', () => {
     expect(page.querySelector('a')?.getAttribute('href')).toBe('/');
     expect(page.querySelector('nav')).toBeNull();
   });
+
+  it('has no next page after a last page that is full', async () => {
+    fixture.componentRef.setInput('page', '2');
+    fixture.detectChanges();
+    const fullPage = Array.from({ length: 20 }, (_, i) => ({
+      ...butter([]),
+      slug: `product-${String(i)}`,
+    }));
+
+    await answerWith(fullPage, { page: 1, totalProducts: 40, totalPages: 2 });
+
+    expect(pageLinks()).toEqual([['Previous', '/?page=1']]);
+  });
+
+  it('says that an empty catalogue is empty, on every page', async () => {
+    fixture.componentRef.setInput('page', '2');
+    fixture.detectChanges();
+
+    expect(await answerWith([], { page: 1 })).toContain('No products yet');
+  });
+
+  it('keeps the list and the focused link while the next page loads', async () => {
+    await answerWith([butter([])], { totalProducts: 50, totalPages: 3 });
+    const next = page.querySelector('nav a');
+
+    fixture.componentRef.setInput('page', '2');
+    fixture.detectChanges();
+
+    expect(shownText()).toContain('Loading prices…');
+    expect(shownText()).toContain('Butter');
+    expect(shownText()).toContain('Page 1 of 3');
+
+    const milk = { ...butter([]), slug: 'milk', name: 'Milch' };
+    const text = await answerWith([milk], { page: 1, totalProducts: 50, totalPages: 3 });
+
+    expect(text).toContain('Milch');
+    expect(text).not.toContain('Butter');
+    expect(text).not.toContain('Loading');
+    expect([...page.querySelectorAll('nav a')]).toContain(next);
+  });
+
+  it('does not leave the old list under the address of a page that failed', async () => {
+    await answerWith([butter([])], { totalProducts: 50, totalPages: 3 });
+    fixture.componentRef.setInput('page', '2');
+    fixture.detectChanges();
+
+    http
+      .expectOne('/api/products?page=1')
+      .flush('down', { status: 502, statusText: 'Bad Gateway' });
+    await fixture.whenStable();
+
+    expect(shownText()).toContain('could not be loaded');
+    expect(shownText()).not.toContain('Butter');
+  });
+
+  it.each([[[]], [{}], [null], [{ products: [] }]])(
+    'shows the error state when the answer is %j and not a page',
+    async (body) => {
+      http.expectOne('/api/products?page=0').flush(body);
+      await fixture.whenStable();
+
+      expect(shownText()).toContain('could not be loaded');
+    },
+  );
 });
