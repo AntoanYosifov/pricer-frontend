@@ -1,14 +1,19 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { badgeLabel } from './badge-label';
-import { injectProducts } from './product-api';
+import { toPageNumber } from './page-number';
+import { injectProductPage } from './product-api';
 
 @Component({
-  imports: [CurrencyPipe, DatePipe],
+  imports: [CurrencyPipe, DatePipe, RouterLink],
   selector: 'app-product-list-page',
   templateUrl: './product-list-page.html',
 })
 export class ProductListPage {
-  protected readonly products = injectProducts();
+  /** The router fills this from ?page= in the address. */
+  readonly page = input(1, { transform: toPageNumber });
+
+  protected readonly productPage = injectProductPage(this.page);
   protected readonly badgeLabel = badgeLabel;
 }
