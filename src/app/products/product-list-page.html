@@ -1,8 +1,11 @@
 <main>
   <h1>Pricer</h1>
 
-  @if (productPage.hasValue()) {
-    @let current = productPage.value();
+  @if (productPage.isLoading()) {
+    <p role="status">Loading prices…</p>
+  }
+
+  @if (shownPage(); as current) {
     <ul>
       @for (product of current.products; track product.slug) {
         <li>
@@ -41,18 +44,17 @@
     </ul>
     @if (current.products.length > 0) {
       <nav aria-label="Pages">
-        @if (page() > 1) {
-          <a routerLink="/" [queryParams]="{ page: page() - 1 }">Previous</a>
+        @let pageNumber = current.page + 1;
+        @if (pageNumber > 1) {
+          <a routerLink="/" [queryParams]="{ page: pageNumber - 1 }">Previous</a>
         }
-        Page {{ page() }} of {{ current.totalPages }} ({{ current.totalProducts }} products)
-        @if (page() < current.totalPages) {
-          <a routerLink="/" [queryParams]="{ page: page() + 1 }">Next</a>
+        Page {{ pageNumber }} of {{ current.totalPages }} ({{ current.totalProducts }} products)
+        @if (pageNumber < current.totalPages) {
+          <a routerLink="/" [queryParams]="{ page: pageNumber + 1 }">Next</a>
         }
       </nav>
     }
-  } @else if (productPage.isLoading()) {
-    <p role="status">Loading prices…</p>
-  } @else {
+  } @else if (!productPage.isLoading()) {
     <p role="alert">The prices could not be loaded.</p>
     <button type="button" (click)="productPage.reload()">Try again</button>
   }

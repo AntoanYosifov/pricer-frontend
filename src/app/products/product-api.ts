@@ -6,8 +6,16 @@ import { ProductPage } from './product';
 export function injectProductPage(
   pageNumber: Signal<number>,
 ): HttpResourceRef<ProductPage | undefined> {
-  return httpResource<ProductPage>(() => ({
-    url: '/api/products',
-    params: { page: pageNumber() - 1 },
-  }));
+  return httpResource(() => ({ url: '/api/products', params: { page: pageNumber() - 1 } }), {
+    parse: toProductPage,
+  });
+}
+
+/** An answer in another shape becomes the page's error state. Without this check, the page would stay blank. */
+function toProductPage(body: unknown): ProductPage {
+  const page = body as Partial<ProductPage> | null;
+  if (!Array.isArray(page?.products) || typeof page.totalPages !== 'number') {
+    throw new Error('GET /api/products did not answer with a page of products');
+  }
+  return page as ProductPage;
 }
