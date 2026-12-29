@@ -1,10 +1,10 @@
 <main>
-  <p><a routerLink="/">All products</a></p>
+  <p><a routerLink="/" [queryParams]="listPage">All products</a></p>
+  <h1>{{ product.hasValue() ? product.value().name : 'Product' }}</h1>
 
   @if (product.isLoading()) {
     <p role="status">Loading prices…</p>
   } @else if (product.hasValue()) {
-    <h1>{{ product.value().name }}</h1>
     @for (store of stores(); track store.retailerCode) {
       <section>
         <h2>{{ store.retailerName }}</h2>
@@ -68,9 +68,12 @@
               }
             </tbody>
           </table>
-          <p>Days on which we recorded no price are missing from the table.</p>
+          <p>
+            The table starts on {{ store.history[0]?.observedOn | date: 'd MMM y' }}. The oldest
+            price may have started earlier. Days on which we didn't check are left out.
+          </p>
         } @else {
-          <p>No recorded prices to show.</p>
+          <p>No recent prices recorded.</p>
         }
       </section>
     } @empty {
