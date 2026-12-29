@@ -1,4 +1,10 @@
 {
+  "effortLevel": "high",
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "permissions": {
     "ask": ["Bash(gh issue create *)", "Bash(gh pr create *)"],
     "deny": [
