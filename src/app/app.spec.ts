@@ -1,5 +1,7 @@
+import { Location, ViewportScroller } from '@angular/common';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { bootstrapApplication } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { App } from './app';
 import { appConfig } from './app.config';
@@ -34,5 +36,24 @@ describe('App', () => {
     fixture.detectChanges();
 
     TestBed.inject(HttpTestingController).expectOne('/api/products/butter');
+  });
+
+  /** Started for real: the test setup above never starts the router's scrolling. */
+  it('restores the scroll position on Back', async () => {
+    document.body.append(document.createElement('app-root'));
+    const app = await bootstrapApplication(App, {
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    });
+    const scroller = app.injector.get(ViewportScroller);
+    vi.spyOn(scroller, 'getScrollPosition').mockReturnValue([0, 900]);
+    const scrolled = vi.spyOn(scroller, 'scrollToPosition').mockReturnValue();
+
+    await app.injector.get(Router).navigateByUrl('/products/butter');
+    app.injector.get(Location).back();
+
+    await vi.waitFor(() => {
+      expect(scrolled.mock.lastCall?.[0]).toEqual([0, 900]);
+    });
+    app.destroy();
   });
 });
