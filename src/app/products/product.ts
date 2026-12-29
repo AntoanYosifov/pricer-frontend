@@ -39,3 +39,20 @@ export interface ProductPage {
   totalProducts: number;
   totalPages: number;
 }
+
+export interface DailyPrice {
+  observedOn: string;
+  /** Null: unavailable that day. */
+  price: number | null;
+  /** Null: the store didn't say. */
+  onPromotion: boolean | null;
+}
+
+export interface StoreDetails extends StorePrice {
+  /** Oldest first. A day without an observation is left out. */
+  history: DailyPrice[];
+}
+
+export interface ProductDetails extends Omit<Product, 'stores'> {
+  stores: StoreDetails[];
+}

@@ -1,13 +1,12 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { badgeLabel } from './badge-label';
 import { toPageNumber } from './page-number';
 import { ProductPage } from './product';
 import { injectProductPage } from './product-api';
+import { StorePriceText } from './store-price-text';
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [RouterLink, StorePriceText],
   selector: 'app-product-list-page',
   templateUrl: './product-list-page.html',
 })
@@ -28,5 +27,4 @@ export class ProductListPage {
     computation: ({ loaded, isLoading }, previous) =>
       loaded ?? (isLoading ? previous?.value : undefined),
   });
-  protected readonly badgeLabel = badgeLabel;
 }

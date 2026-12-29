@@ -9,7 +9,9 @@
     <ul>
       @for (product of current.products; track product.slug) {
         <li>
-          <h2>{{ product.name }}</h2>
+          <h2>
+            <a [routerLink]="['/products', product.slug]">{{ product.name }}</a>
+          </h2>
           @for (store of product.stores; track store.retailerCode) {
             <p>
               @if (store.url) {
@@ -18,15 +20,7 @@
                 {{ store.retailerName }}
               }
               <br />
-              @if (store.price !== null) {
-                {{ store.price | currency: 'EUR' }} on {{ store.observedOn | date: 'd MMM y' }}
-                <br />
-                {{ badgeLabel(store.badge) }}
-              } @else if (store.observedOn !== null) {
-                Unavailable on {{ store.observedOn | date: 'd MMM y' }}
-              } @else {
-                No recent price
-              }
+              <app-store-price [store]="store" />
             </p>
           } @empty {
             <p>No store tracked yet</p>

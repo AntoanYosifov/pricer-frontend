@@ -1,5 +1,5 @@
-import { ProductPage } from './product';
-import { toProductPage } from './product-page-check';
+import { ProductDetails, ProductPage } from './product';
+import { toProductDetails, toProductPage } from './product-check';
 
 const PAGE: ProductPage = {
   products: [
@@ -124,5 +124,63 @@ describe('toProductPage', () => {
 
   it.each([[null], [[]], ['text']])('refuses %j', (body) => {
     expect(() => toProductPage(body)).toThrow('Unexpected answer');
+  });
+});
+
+describe('toProductDetails', () => {
+  const DETAILS: ProductDetails = {
+    slug: 'butter',
+    name: 'Butter',
+    category: 'milch',
+    unitType: 'WEIGHT',
+    stores: [
+      {
+        retailerCode: 'spar',
+        retailerName: 'SPAR',
+        url: 'https://shop.example/butter',
+        price: 1.5,
+        observedOn: '2026-12-26',
+        badge: { type: 'GOOD_PRICE', usualPrice: 1.9, percentBelowUsual: 21.1 },
+        history: [
+          { observedOn: '2026-12-25', price: null, onPromotion: null },
+          { observedOn: '2026-12-26', price: 1.5, onPromotion: true },
+        ],
+      },
+    ],
+  };
+
+  /** The details with one value replaced: in the product, its store or the last day of the history. */
+  function withChange(where: 'product' | 'store' | 'day', field: string, value: unknown): unknown {
+    const product = structuredClone(DETAILS);
+    const store = product.stores[0];
+    const day = store?.history[1];
+    if (!store || !day) throw new Error('the sample needs a store with two days');
+    Object.assign({ product, store, day }[where], { [field]: value });
+    return product;
+  }
+
+  it('accepts a full answer, and a store without a history', () => {
+    expect(toProductDetails(DETAILS)).toBe(DETAILS);
+    expect(() => toProductDetails(withChange('store', 'history', []))).not.toThrow();
+  });
+
+  it.each<['product' | 'store' | 'day', string, unknown, string]>([
+    ['product', 'slug', undefined, 'answer.slug'],
+    ['product', 'name', undefined, 'answer.name'],
+    ['product', 'category', undefined, 'answer.category'],
+    ['product', 'unitType', undefined, 'answer.unitType'],
+    ['product', 'stores', undefined, 'answer.stores'],
+    ['store', 'retailerName', undefined, 'answer.stores[0].retailerName'],
+    ['store', 'history', undefined, 'answer.stores[0].history'],
+    ['store', 'history', null, 'answer.stores[0].history'],
+    ['day', 'observedOn', undefined, 'answer.stores[0].history[1].observedOn'],
+    ['day', 'observedOn', null, 'answer.stores[0].history[1].observedOn'],
+    ['day', 'observedOn', '26.12.2026', 'answer.stores[0].history[1].observedOn'],
+    ['day', 'price', undefined, 'answer.stores[0].history[1].price'],
+    ['day', 'price', '1.5', 'answer.stores[0].history[1].price'],
+    ['day', 'onPromotion', undefined, 'answer.stores[0].history[1].onPromotion'],
+    ['day', 'onPromotion', 'yes', 'answer.stores[0].history[1].onPromotion'],
+  ])('refuses a %s whose %s is %j', (where, field, value, place) => {
+    expect(() => toProductDetails(withChange(where, field, value))).toThrow(`${place} is missing`);
   });
 });
