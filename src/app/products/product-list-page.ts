@@ -1,5 +1,6 @@
-import { Component, input, linkedSignal } from '@angular/core';
+import { Component, effect, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LastProductPage } from './last-product-page';
 import { toPageNumber } from './page-number';
 import { ProductPage } from './product';
 import { injectProductPage } from './product-api';
@@ -15,16 +16,29 @@ export class ProductListPage {
   readonly page = input(1, { transform: toPageNumber });
 
   protected readonly productPage = injectProductPage(this.page);
-  /** Keeps the old list while the next page loads, so keyboard focus and the scroll position survive. */
+  private readonly lastPage = inject(LastProductPage);
+  /** Keeps the old list while the next one loads, so keyboard focus and the scroll position survive. */
   protected readonly shownPage = linkedSignal<
-    { loaded: ProductPage | undefined; isLoading: boolean },
+    { loaded: ProductPage | undefined; isLoading: boolean; pageNumber: number },
     ProductPage | undefined
   >({
     source: () => ({
       loaded: this.productPage.hasValue() ? this.productPage.value() : undefined,
       isLoading: this.productPage.isLoading(),
+      pageNumber: this.page(),
     }),
-    computation: ({ loaded, isLoading }, previous) =>
-      loaded ?? (isLoading ? previous?.value : undefined),
+    computation: ({ loaded, isLoading, pageNumber }, previous) =>
+      loaded ?? (isLoading ? (previous?.value ?? this.remembered(pageNumber)) : undefined),
   });
+
+  constructor() {
+    effect(() => {
+      if (this.productPage.hasValue()) this.lastPage.value = this.productPage.value();
+    });
+  }
+
+  private remembered(pageNumber: number): ProductPage | undefined {
+    const last = this.lastPage.value;
+    return last?.page === pageNumber - 1 ? last : undefined;
+  }
 }
