@@ -1,9 +1,13 @@
 <main>
   <h1>Pricer</h1>
 
-  @if (products.hasValue()) {
+  @if (productPage.isLoading()) {
+    <p role="status">Loading prices…</p>
+  }
+
+  @if (shownPage(); as current) {
     <ul>
-      @for (product of products.value(); track product.slug) {
+      @for (product of current.products; track product.slug) {
         <li>
           <h2>{{ product.name }}</h2>
           @for (store of product.stores; track store.retailerCode) {
@@ -29,13 +33,29 @@
           }
         </li>
       } @empty {
-        <li>No products yet</li>
+        <li>
+          @if (current.totalProducts > 0) {
+            This page doesn't exist. <a routerLink="/">Go to the first page</a>
+          } @else {
+            No products yet
+          }
+        </li>
       }
     </ul>
-  } @else if (products.isLoading()) {
-    <p role="status">Loading prices…</p>
-  } @else {
+    @if (current.products.length > 0) {
+      <nav aria-label="Pages">
+        @let pageNumber = current.page + 1;
+        @if (pageNumber > 1) {
+          <a routerLink="/" [queryParams]="{ page: pageNumber - 1 }">Previous</a>
+        }
+        Page {{ pageNumber }} of {{ current.totalPages }} ({{ current.totalProducts }} products)
+        @if (pageNumber < current.totalPages) {
+          <a routerLink="/" [queryParams]="{ page: pageNumber + 1 }">Next</a>
+        }
+      </nav>
+    }
+  } @else if (!productPage.isLoading()) {
     <p role="alert">The prices could not be loaded.</p>
-    <button type="button" (click)="products.reload()">Try again</button>
+    <button type="button" (click)="productPage.reload()">Try again</button>
   }
 </main>

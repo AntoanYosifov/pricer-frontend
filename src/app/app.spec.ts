@@ -5,7 +5,12 @@ import { App } from './app';
 import { appConfig } from './app.config';
 
 describe('App', () => {
-  it.each(['/', '/no-such-page'])('shows the product list at %s', async (url) => {
+  it.each([
+    ['/', 0],
+    ['/?page=2', 1],
+    ['/?page=nonsense', 0],
+    ['/no-such-page', 0],
+  ])('at %s loads page %i of the product list', async (url, page) => {
     TestBed.configureTestingModule({
       providers: [...appConfig.providers, provideHttpClientTesting()],
     });
@@ -14,8 +19,8 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl(url);
     fixture.detectChanges();
 
-    TestBed.inject(HttpTestingController).expectOne('/api/products');
-    const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('h1')?.textContent).toBe('Pricer');
+    TestBed.inject(HttpTestingController).expectOne(`/api/products?page=${String(page)}`);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h1')?.textContent).toBe('Pricer');
   });
 });

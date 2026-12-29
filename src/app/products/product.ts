@@ -30,3 +30,12 @@ export interface Product {
   unitType: 'WEIGHT' | 'VOLUME' | 'PIECE';
   stores: StorePrice[];
 }
+
+export interface ProductPage {
+  products: Product[];
+  /** Counts from 0. The address bar counts from 1. */
+  page: number;
+  size: number;
+  totalProducts: number;
+  totalPages: number;
+}
