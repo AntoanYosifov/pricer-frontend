@@ -78,7 +78,17 @@ describe('ProductListPage', () => {
     expect(text).toContain('Butter');
     expect(text).toContain('€1.50 on 26 Dec 2026');
     expect(text).toContain('Around its normal price');
-    expect(page.querySelector('a')?.href).toBe('https://shop.example/butter');
+    expect(page.querySelector<HTMLAnchorElement>('p a')?.href).toBe('https://shop.example/butter');
+  });
+
+  it('links the name to the details of that product', async () => {
+    await answerWith([butter([NORMAL_STORE]), { ...butter([]), slug: 'milk', name: 'Milch' }]);
+
+    const links = [...page.querySelectorAll('h2 a')];
+    expect(links.map((link) => [link.textContent.trim(), link.getAttribute('href')])).toEqual([
+      ['Butter', '/products/butter'],
+      ['Milch', '/products/milk'],
+    ]);
   });
 
   it('shows every product and store with its own values', async () => {
@@ -98,7 +108,7 @@ describe('ProductListPage', () => {
     expect(text).toContain('BILLA €1.79 on 25 Dec 2026 Higher than usual');
     expect(text).toContain('Milch');
     expect(text).toContain('€0.99');
-    expect([...page.querySelectorAll('a')].map((link) => link.href)).toEqual([
+    expect([...page.querySelectorAll<HTMLAnchorElement>('p a')].map((link) => link.href)).toEqual([
       'https://shop.example/butter',
       'https://billa.example/butter',
       'https://shop.example/butter',
@@ -121,7 +131,7 @@ describe('ProductListPage', () => {
     const text = await answerWith([butter([{ ...NORMAL_STORE, url: null }])]);
 
     expect(text).toContain('SPAR €1.50');
-    expect(page.querySelector('a')).toBeNull();
+    expect(page.querySelector('p a')).toBeNull();
   });
 
   it('never shows a missing price as zero', async () => {
@@ -248,6 +258,49 @@ describe('ProductListPage', () => {
     expect(text).not.toContain('Butter');
     expect(text).not.toContain('Loading');
     expect([...page.querySelectorAll('nav a')]).toContain(next);
+  });
+
+  /** The reader opens a product and comes back: the router builds the list anew. */
+  function comeBackTo(pageNumber: string): void {
+    fixture.destroy();
+    fixture = TestBed.createComponent(ProductListPage);
+    page = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('page', pageNumber);
+    fixture.detectChanges();
+  }
+
+  it('shows the last list at once when the reader comes back, then the new prices', async () => {
+    await answerWith([butter([NORMAL_STORE])]);
+
+    comeBackTo('1');
+
+    expect(shownText()).toContain('€1.50');
+    expect(shownText()).toContain('Loading prices…');
+    const text = await answerWith([butter([{ ...NORMAL_STORE, price: 1.2 }])]);
+    expect(text).toContain('€1.20');
+    expect(text).not.toContain('€1.50');
+  });
+
+  it('does not show the last list under the address of another page', async () => {
+    await answerWith([butter([])], { totalProducts: 21, totalPages: 2 });
+
+    comeBackTo('2');
+
+    expect(shownText()).not.toContain('Butter');
+    await answerWith([butter([])], { page: 1, totalProducts: 21, totalPages: 2 });
+  });
+
+  it('does not leave the remembered list there when loading it again fails', async () => {
+    await answerWith([butter([])]);
+    comeBackTo('1');
+
+    http
+      .expectOne('/api/products?page=0')
+      .flush('down', { status: 502, statusText: 'Bad Gateway' });
+    await fixture.whenStable();
+
+    expect(shownText()).toContain('could not be loaded');
+    expect(shownText()).not.toContain('Butter');
   });
 
   it('does not leave the old list under the address of a page that failed', async () => {

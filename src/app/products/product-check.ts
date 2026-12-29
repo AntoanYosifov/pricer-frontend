@@ -1,4 +1,12 @@
-import { Badge, Product, ProductPage, StorePrice } from './product';
+import {
+  Badge,
+  DailyPrice,
+  Product,
+  ProductDetails,
+  ProductPage,
+  StoreDetails,
+  StorePrice,
+} from './product';
 
 /** Throws and names the place when a value is not what the page needs. */
 type Check = (value: unknown, place: string) => void;
@@ -12,6 +20,9 @@ const isoDate: Check = (value, place) => {
 };
 const number: Check = (value, place) => {
   if (typeof value !== 'number') fail(place);
+};
+const yesOrNo: Check = (value, place) => {
+  if (typeof value !== 'boolean') fail(place);
 };
 
 function orNull(check: Check): Check {
@@ -43,6 +54,20 @@ function fail(place: string): never {
   throw new Error(`Unexpected answer from the backend: ${place} is missing or has another form`);
 }
 
+const storePriceChecks: Record<keyof StorePrice, Check> = {
+  retailerCode: text,
+  retailerName: text,
+  url: orNull(text),
+  price: orNull(number),
+  observedOn: orNull(isoDate),
+  badge: fieldsOf<Badge>({
+    // Any text: a badge type the backend adds later has its own neutral label.
+    type: text,
+    usualPrice: orNull(number),
+    percentBelowUsual: orNull(number),
+  }),
+};
+
 const checkProductPage = fieldsOf<ProductPage>({
   products: listOf(
     fieldsOf<Product>({
@@ -50,21 +75,7 @@ const checkProductPage = fieldsOf<ProductPage>({
       name: text,
       category: text,
       unitType: text,
-      stores: listOf(
-        fieldsOf<StorePrice>({
-          retailerCode: text,
-          retailerName: text,
-          url: orNull(text),
-          price: orNull(number),
-          observedOn: orNull(isoDate),
-          badge: fieldsOf<Badge>({
-            // Any text: a badge type the backend adds later has its own neutral label.
-            type: text,
-            usualPrice: orNull(number),
-            percentBelowUsual: orNull(number),
-          }),
-        }),
-      ),
+      stores: listOf(fieldsOf<StorePrice>(storePriceChecks)),
     }),
   ),
   page: number,
@@ -73,8 +84,32 @@ const checkProductPage = fieldsOf<ProductPage>({
   totalPages: number,
 });
 
+const checkProductDetails = fieldsOf<ProductDetails>({
+  slug: text,
+  name: text,
+  category: text,
+  unitType: text,
+  stores: listOf(
+    fieldsOf<StoreDetails>({
+      ...storePriceChecks,
+      history: listOf(
+        fieldsOf<DailyPrice>({
+          observedOn: isoDate,
+          price: orNull(number),
+          onPromotion: orNull(yesOrNo),
+        }),
+      ),
+    }),
+  ),
+});
+
 /** TypeScript's types are gone when the app runs, so a field renamed in the backend is only noticed here. */
 export function toProductPage(body: unknown): ProductPage {
   checkProductPage(body, 'answer');
   return body as ProductPage;
+}
+
+export function toProductDetails(body: unknown): ProductDetails {
+  checkProductDetails(body, 'answer');
+  return body as ProductDetails;
 }

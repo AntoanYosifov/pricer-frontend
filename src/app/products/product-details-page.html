@@ -1,0 +1,88 @@
+<main>
+  <p><a routerLink="/" [queryParams]="listPage">All products</a></p>
+  <h1>{{ product.hasValue() ? product.value().name : 'Product' }}</h1>
+
+  @if (product.isLoading()) {
+    <p role="status">Loading prices…</p>
+  } @else if (product.hasValue()) {
+    @for (store of stores(); track store.retailerCode) {
+      <section>
+        <h2>{{ store.retailerName }}</h2>
+        <p>
+          <app-store-price [store]="store" />
+          @if (store.badge.usualPrice !== null) {
+            <br />
+            Usual price: {{ store.badge.usualPrice | currency: 'EUR' }}
+          }
+        </p>
+        @if (store.url) {
+          <p>
+            <a [href]="store.url">See it at {{ store.retailerName }}</a>
+          </p>
+        }
+        @if (store.periods.length > 0) {
+          <table>
+            <caption>
+              Price history at
+              {{
+                store.retailerName
+              }}, newest first
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Dates</th>
+                <th scope="col">Price</th>
+                <th scope="col">On promotion</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (period of store.periods; track period.from) {
+                <tr>
+                  <td>
+                    {{ period.from | date: 'd MMM y' }}
+                    @if (period.to !== period.from) {
+                      to {{ period.to | date: 'd MMM y' }}
+                    }
+                  </td>
+                  <td>
+                    @if (period.price !== null) {
+                      {{ period.price | currency: 'EUR' }}
+                    } @else {
+                      Unavailable
+                    }
+                  </td>
+                  <td>
+                    @switch (period.onPromotion) {
+                      @case (true) {
+                        Yes
+                      }
+                      @case (false) {
+                        No
+                      }
+                      @default {
+                        Unknown
+                      }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p>
+            The table starts on {{ store.history[0]?.observedOn | date: 'd MMM y' }}. The oldest
+            price may have started earlier. Days on which we didn't check are left out.
+          </p>
+        } @else {
+          <p>No recent prices recorded.</p>
+        }
+      </section>
+    } @empty {
+      <p>No store tracked yet</p>
+    }
+  } @else if (product.statusCode() === 404) {
+    <p role="alert">We don't know this product.</p>
+  } @else {
+    <p role="alert">The prices could not be loaded.</p>
+    <button type="button" (click)="product.reload()">Try again</button>
+  }
+</main>
