@@ -23,4 +23,16 @@ describe('App', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toBe('Pricer');
   });
+
+  it('at /products/butter loads that product', async () => {
+    TestBed.configureTestingModule({
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(App);
+
+    await TestBed.inject(Router).navigateByUrl('/products/butter');
+    fixture.detectChanges();
+
+    TestBed.inject(HttpTestingController).expectOne('/api/products/butter');
+  });
 });
