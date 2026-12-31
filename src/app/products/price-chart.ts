@@ -18,6 +18,8 @@ export class PriceChart {
   private readonly picked = signal<ChartDay | undefined>(undefined);
   /** Only while the mouse is over the chart. */
   private readonly hovered = signal<ChartDay | undefined>(undefined);
+  /** What was picked before the current press. */
+  private press: { before: ChartDay | undefined } | undefined;
   protected readonly marked = computed(
     () => this.hovered() ?? this.picked() ?? this.chart().lowest ?? this.chart().latest,
   );
@@ -40,21 +42,37 @@ export class PriceChart {
     this.picked.set(this.chart().days[slider.valueAsNumber]);
   }
 
-  protected press(event: PointerEvent): void {
+  protected startPress(event: PointerEvent): void {
+    if (event.button !== 0) return;
     // Without the capture a drag would end at the edge of the chart.
     if (event.currentTarget instanceof HTMLElement) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
+    this.press = { before: this.picked() };
+    this.hovered.set(undefined);
     this.picked.set(this.dayUnder(event));
   }
 
+  protected endPress(): void {
+    this.press = undefined;
+  }
+
+  /** The finger turned out to scroll the page, so it didn't mean to pick a day. */
+  protected cancelPress(): void {
+    if (this.press !== undefined) this.picked.set(this.press.before);
+    this.press = undefined;
+  }
+
+  /** Arrow keys go on from the clicked day. The browser itself would move the focus away from the slider. */
+  protected focusSlider(event: MouseEvent, slider: HTMLInputElement): void {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    slider.focus({ preventScroll: true });
+  }
+
   protected move(event: PointerEvent): void {
-    if (event.buttons > 0) {
-      this.hovered.set(undefined);
-      this.picked.set(this.dayUnder(event));
-    } else {
-      this.hovered.set(this.dayUnder(event));
-    }
+    const target = this.press === undefined ? this.hovered : this.picked;
+    target.set(this.dayUnder(event));
   }
 
   protected leave(): void {

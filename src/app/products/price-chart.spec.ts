@@ -16,6 +16,7 @@ const LAST = '€1.50 on 5 Dec 2026';
 describe('PriceChart', () => {
   let fixture: ComponentFixture<PriceChart>;
   let element: HTMLElement;
+  const captured = vi.fn();
 
   function draw(history: DailyPrice[], usualPrice: number | null = 2): void {
     fixture = TestBed.createComponent(PriceChart);
@@ -47,11 +48,11 @@ describe('PriceChart', () => {
   }
 
   /** The plot is 500 wide here and starts at 100, so each of the five days is 100 wide. */
-  function point(type: string, clientX: number, buttons = 0): void {
+  function point(type: string, clientX: number, button = 0): void {
     const plot = find('.plot');
     plot.getBoundingClientRect = () => new DOMRect(100, 0, 500, 200);
-    plot.setPointerCapture = () => undefined;
-    plot.dispatchEvent(new PointerEvent(type, { clientX, buttons }));
+    plot.setPointerCapture = captured;
+    plot.dispatchEvent(new PointerEvent(type, { clientX, button, pointerId: 7 }));
     fixture.detectChanges();
   }
 
@@ -147,7 +148,8 @@ describe('PriceChart', () => {
     point('pointermove', 199);
     const hovered = marked();
 
-    point('pointerdown', 199, 1);
+    point('pointerdown', 199);
+    point('pointerup', 199);
     point('pointerleave', 90);
 
     expect(hovered).toBe('€2.00 on 1 Dec 2026');
@@ -157,10 +159,86 @@ describe('PriceChart', () => {
   it('keeps the last day when a finger drags past the edge', () => {
     draw(HISTORY);
 
-    point('pointerdown', 110, 1);
-    point('pointermove', 900, 1);
+    point('pointerdown', 110);
+    expect(captured).toHaveBeenCalledWith(7);
+    point('pointermove', 900);
+    point('pointerup', 900);
     point('pointerleave', 900);
 
     expect(marked()).toBe(LAST);
+  });
+
+  it('goes back to the day before when the finger only scrolls the page', () => {
+    draw(HISTORY);
+
+    point('pointerdown', 110);
+    point('pointermove', 120);
+    point('pointercancel', 120);
+
+    expect(marked()).toBe(LOWEST);
+  });
+
+  it('only follows the mouse again after a press has ended', () => {
+    draw(HISTORY);
+    point('pointerdown', 590);
+    point('pointerup', 590);
+
+    point('pointermove', 110);
+    point('pointerleave', 90);
+
+    expect(marked()).toBe(LAST);
+  });
+
+  it('picks no day by right click', () => {
+    draw(HISTORY);
+
+    point('pointerdown', 110, 2);
+    point('pointerleave', 90);
+
+    expect(marked()).toBe(LOWEST);
+  });
+
+  it('lets the arrow keys go on after a click, also while the mouse stays there', () => {
+    draw(HISTORY);
+    point('pointermove', 110);
+    find('.plot').dispatchEvent(new MouseEvent('mousedown', { cancelable: true }));
+    expect(document.activeElement).toBe(slider());
+
+    pressKeyTo(3);
+
+    expect(marked()).toBe(LAST);
+  });
+
+  it('draws each bar in the middle of its day and slides the label along with the marker', () => {
+    draw(HISTORY);
+
+    expect(find('svg').getAttribute('viewBox')).toBe('0 0 5 1');
+    const bars = [...element.querySelectorAll('.bar')];
+    expect(bars.map((bar) => bar.getAttribute('x1'))).toEqual(['0.5', '1.5', '4.5']);
+    expect(find('.label').style.translate).toBe('-30%');
+  });
+
+  it('marks no promotion when the store did not say', () => {
+    draw(HISTORY.map((day) => ({ ...day, onPromotion: null })));
+
+    expect(element.querySelector('.bar.promotion')).toBeNull();
+    expect(find('.key').textContent).not.toContain('On promotion');
+  });
+
+  it.each([
+    ['nobody looked', [0, 1, 3]],
+    ['the product was unavailable', [0, 1, 2]],
+  ])('explains the gap when %s', (_, days) => {
+    draw(HISTORY.filter((_day, index) => days.includes(index)));
+
+    expect(find('.key').textContent).toContain('A gap is a day without a price');
+  });
+
+  it('calls every one of the equally low days the lowest', () => {
+    draw(HISTORY.map((day) => ({ ...day, price: day.price === 1.5 ? 1 : day.price })));
+    expect(marked()).toBe('€1.00 on 5 Dec 2026, lowest shown');
+
+    pressKeyTo(1);
+    expect(marked()).toBe(LOWEST);
   });
 });

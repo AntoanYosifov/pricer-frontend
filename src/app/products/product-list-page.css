@@ -92,6 +92,7 @@ h2 a:focus-visible::after {
 .retailer {
   grid-area: retailer;
   justify-self: start;
+  text-align: left;
 }
 
 a.retailer {
