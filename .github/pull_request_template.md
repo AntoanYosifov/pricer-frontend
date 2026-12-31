@@ -10,6 +10,13 @@
 
 <!-- Tests added or run, and what was checked in a real browser. Say what wasn't tested. -->
 
+## Independent review
+
+<!-- What someone other than the author found, and what became of it. A check is red until the line names the
+     latest commit. Small change without logic: `Reviewed commit: <hash>, not needed: <reason>`. -->
+
+Reviewed commit:
+
 ## Checklist
 
 - [ ] Format check, lint, tests and build pass locally

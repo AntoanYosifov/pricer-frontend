@@ -47,6 +47,8 @@ Each rule fails the lint step.
 - **No manual `subscribe()` and no timers.** Both are easy to leak. Data is loaded with `httpResource()`.
 - **No `any`**, also not in templates, and every `switch` over a fixed set of values covers all of them.
 
+One more rule is checked on the pull request itself: its description names the latest commit that someone other than the author has reviewed.
+
 ## Data and legal
 
 This is a non-commercial project. It is not affiliated with any retailer, and the prices it shows may be incomplete or wrong. Collected price data is not published here.

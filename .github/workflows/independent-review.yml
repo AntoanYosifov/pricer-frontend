@@ -1,0 +1,28 @@
+name: Independent review
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: independent-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  independent-review:
+    name: Independent review
+    # Goes by who opened the pull request: commits added to a Dependabot branch by hand need a review all the same.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: The description names the latest commit as reviewed
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if grep -qE "^Reviewed commit: \`?$HEAD\`?(, not needed: [^[:space:]].{8,})?[[:space:]]*$" <<< "$BODY"; then exit 0; fi
+          echo "::error::The description doesn't name $HEAD as reviewed. Fix: let the critic agent (.claude/agents/critic.md) review the latest commit and copy the last line of its report into the description, on a line of its own. A commit that fixes its findings needs a review too: give the critic the commit it reviewed last. For a small change without logic, write 'Reviewed commit: <hash>, not needed: <reason>'."
+          exit 1
