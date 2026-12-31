@@ -12,15 +12,18 @@ export interface ChartDays {
   /** All days from the first to the last, also the ones nobody looked. */
   length: number;
   usualHeight: number | null;
-  /** The latest day with the lowest price. */
-  lowest: ChartDay;
-  /** Whether the price ever changed. Without a change no day is worth calling the lowest. */
-  changed: boolean;
+  /** The latest day with a price. */
+  latest: ChartDay;
+  /**
+   * The latest day with the lowest price. Null unless it is below the usual price: a store that raises a price and
+   * then "reduces" it again must not get its old price praised.
+   */
+  lowest: ChartDay | null;
 }
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
-/** Room above the highest price for the label of the marked day. */
-const HIGHEST_PRICE_AT = 0.68;
+/** A little room above the highest price, so its line isn't cut off. */
+const HIGHEST_PRICE_AT = 0.92;
 
 /** Null when there are fewer than two prices: one price is no history to draw. */
 export function toChartDays(
@@ -41,14 +44,15 @@ export function toChartDays(
     height: toHeight(entry.price ?? 0),
   }));
   const lowest = days.filter(({ price }) => price === lowestPrice).at(-1);
-  if (lowest === undefined) return null;
+  const latest = days.filter(({ price }) => price !== null).at(-1);
+  if (lowest === undefined || latest === undefined) return null;
 
   return {
     days,
     length: daysBetween(first.observedOn, last.observedOn) + 1,
     usualHeight: usualPrice === null ? null : toHeight(usualPrice),
-    lowest,
-    changed: prices.some((price) => price !== lowestPrice),
+    latest,
+    lowest: usualPrice !== null && lowestPrice < usualPrice ? lowest : null,
   };
 }
 

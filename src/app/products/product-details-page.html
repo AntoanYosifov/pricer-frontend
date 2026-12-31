@@ -35,6 +35,8 @@
                 [usualPrice]="store.badge.usualPrice"
                 [retailerName]="store.retailerName"
               />
+            } @else {
+              <p class="note">There are too few prices for a chart yet.</p>
             }
           </div>
           <div class="panel periods">
