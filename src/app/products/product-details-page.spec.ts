@@ -30,7 +30,13 @@ const NO_TREND: NationalTrend = {
   percentVsYearAgo: null,
   baseYear: 2020,
   months: [],
-  source: { text: 'Source', url: 'https://s.example', license: 'L', licenseUrl: '', note: '' },
+  source: {
+    text: 'Source',
+    url: 'https://s.example',
+    license: 'L',
+    licenseUrl: 'https://l.example',
+    note: 'Note',
+  },
 };
 
 describe('ProductDetailsPage', () => {

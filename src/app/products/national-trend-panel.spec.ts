@@ -94,11 +94,12 @@ describe('NationalTrendPanel', () => {
       months: [
         { month: '2026-08', index: 98 },
         { month: '2026-09', index: 212 },
-        { month: '2026-11', index: 86.2 },
+        { month: '2026-10', index: 86.2 },
+        { month: '2026-12', index: 90 },
       ],
     });
 
-    expect(shown).toContain('Highest: 212.0 in Sep 2026. Lowest: 86.2 in Nov 2026. A gap is');
+    expect(shown).toContain('Highest: 212.0 in Sep 2026. Lowest: 86.2 in Oct 2026. A gap is');
   });
 
   it('does not explain a gap when there is none', async () => {
@@ -129,8 +130,8 @@ describe('NationalTrendPanel', () => {
     expect(links).toEqual(['https://data.example/set', 'https://license.example/by']);
   });
 
-  it('shows nothing while loading and for a product without a trend', async () => {
-    expect(text()).toBe('');
+  it('says that it is loading, and that a product has no trend', async () => {
+    expect(text()).toBe('Loading the national price trend…');
 
     const shown = await answerWith({
       group: null,
@@ -139,8 +140,7 @@ describe('NationalTrendPanel', () => {
       months: [],
     });
 
-    expect(shown).toBe('');
-    expect(panel.children).toHaveLength(0);
+    expect(shown).toBe('There is no national price trend for this product.');
   });
 
   it('says so when the trend could not be loaded, and loads again on request', async () => {
@@ -152,6 +152,7 @@ describe('NationalTrendPanel', () => {
     expect(text()).toContain('The national price trend could not be loaded.');
     panel.querySelector('button')?.click();
     fixture.detectChanges();
+    expect(text()).toBe('Loading the national price trend…');
     expect(await answerWith({})).toContain('11.7% lower');
   });
 

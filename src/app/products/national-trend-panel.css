@@ -2,11 +2,6 @@
   display: block;
 }
 
-/* Without a trend there is nothing to keep a distance from. */
-:host(:empty) {
-  display: none;
-}
-
 section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

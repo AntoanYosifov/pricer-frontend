@@ -14,7 +14,7 @@ export class NationalTrendPanel {
   readonly slug = input.required<string>();
 
   protected readonly trend = injectNationalTrend(this.slug);
-  protected readonly chart = computed(() =>
+  protected readonly line = computed(() =>
     this.trend.hasValue() ? toTrendLine(this.trend.value().months) : null,
   );
   protected readonly abs = Math.abs;
