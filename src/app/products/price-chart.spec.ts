@@ -193,14 +193,37 @@ describe('PriceChart', () => {
     expect(marked()).toBe(LAST);
   });
 
-  it('ignores a second finger', () => {
+  it.each(['pointerup', 'pointercancel', 'lostpointercapture'])(
+    'ignores a second finger, also when it ends with %s',
+    (end) => {
+      const second = { pointerId: 8, isPrimary: false };
+      draw(HISTORY);
+
+      point('pointerdown', 110);
+      point('pointerdown', 590, second);
+      point('pointermove', 590, second);
+      point(end, 590, second);
+      expect(marked()).toBe('€2.00 on 1 Dec 2026');
+
+      point('pointermove', 590);
+      point('pointerup', 590);
+      point('pointerleave', 90);
+      expect(marked()).toBe(LAST);
+    },
+  );
+
+  it('follows a mouse that drags with its button held', () => {
+    const mouse = { pointerType: 'mouse', buttons: 1 };
     draw(HISTORY);
 
-    point('pointerdown', 110);
-    point('pointerdown', 590, { isPrimary: false });
-    point('pointercancel', 110);
+    point('pointermove', 110, { ...mouse, buttons: 0 });
+    point('pointerdown', 110, mouse);
+    point('pointermove', 590, mouse);
+    expect(marked()).toBe(LAST);
 
-    expect(marked()).toBe(LOWEST);
+    point('pointerup', 590, { ...mouse, buttons: 0 });
+    point('pointerleave', 90, { ...mouse, buttons: 0 });
+    expect(marked()).toBe(LAST);
   });
 
   it.each([
@@ -265,6 +288,16 @@ describe('PriceChart', () => {
     slider().blur();
     fixture.detectChanges();
     expect(find('.plot').classList).not.toContain('focused-by-click');
+  });
+
+  it('shows no focus frame after a click when the window was left and opened again', () => {
+    draw(HISTORY);
+    find('.plot').dispatchEvent(new MouseEvent('mousedown'));
+
+    slider().dispatchEvent(new FocusEvent('blur'));
+    fixture.detectChanges();
+
+    expect(find('.plot').classList).toContain('focused-by-click');
   });
 
   it('leaves the focus alone on a right click', () => {

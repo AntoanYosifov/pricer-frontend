@@ -45,7 +45,7 @@ export class PriceChart {
   }
 
   protected startPress(event: PointerEvent): void {
-    // Ctrl and click opens the menu on a Mac. A second finger is not primary.
+    // Ctrl and click opens the menu on a Mac. A second finger is not primary, and no handler here follows it.
     if (event.button !== 0 || event.ctrlKey || !event.isPrimary) return;
     // Without the capture a drag would end at the edge of the chart.
     if (event.currentTarget instanceof HTMLElement) {
@@ -56,12 +56,14 @@ export class PriceChart {
     this.picked.set(this.dayUnder(event));
   }
 
-  protected endPress(): void {
+  protected endPress(event: PointerEvent): void {
+    if (!event.isPrimary) return;
     this.press = undefined;
   }
 
   /** The finger turned out to scroll the page, so it didn't mean to pick a day. */
-  protected cancelPress(): void {
+  protected cancelPress(event: PointerEvent): void {
+    if (!event.isPrimary) return;
     if (this.press !== undefined) this.picked.set(this.press.before);
     this.press = undefined;
   }
@@ -74,9 +76,15 @@ export class PriceChart {
     slider.focus({ preventScroll: true });
   }
 
+  /** Switching to another window also sends a blur, but the slider stays the active element and gets its focus back. */
+  protected loseFocus(event: FocusEvent): void {
+    if (document.activeElement !== event.target) this.focusedByClick.set(false);
+  }
+
   protected move(event: PointerEvent): void {
+    if (!event.isPrimary) return;
     // The end of a press can get lost, for example in a menu.
-    if (event.pointerType === 'mouse' && event.buttons === 0) this.endPress();
+    if (event.pointerType === 'mouse' && event.buttons === 0) this.endPress(event);
     const target = this.press === undefined ? this.hovered : this.picked;
     target.set(this.dayUnder(event));
   }
