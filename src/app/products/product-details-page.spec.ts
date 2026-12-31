@@ -1,8 +1,12 @@
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LastProductPage } from './last-product-page';
-import { ProductDetails, StoreDetails } from './product';
+import { NationalTrend, ProductDetails, StoreDetails } from './product';
 import { ProductDetailsPage } from './product-details-page';
 
 const SPAR: StoreDetails = {
@@ -18,6 +22,15 @@ const SPAR: StoreDetails = {
     { observedOn: '2026-12-25', price: null, onPromotion: null },
     { observedOn: '2026-12-26', price: 1.5, onPromotion: true },
   ],
+};
+
+const NO_TREND: NationalTrend = {
+  group: null,
+  latestMonth: null,
+  percentVsYearAgo: null,
+  baseYear: 2020,
+  months: [],
+  source: { text: 'Source', url: 'https://s.example', license: 'L', licenseUrl: '', note: '' },
 };
 
 describe('ProductDetailsPage', () => {
@@ -48,8 +61,14 @@ describe('ProductDetailsPage', () => {
       stores,
     };
     http.expectOne('/api/products/butter').flush(body);
+    (await nationalTrendRequest()).flush(NO_TREND);
     await fixture.whenStable();
     return textOf(page);
+  }
+
+  /** The page only asks for the trend once it knows the product. */
+  function nationalTrendRequest(): Promise<TestRequest> {
+    return vi.waitFor(() => http.expectOne('/api/products/butter/national-trend'));
   }
 
   async function failWith(status: number): Promise<void> {
@@ -141,6 +160,24 @@ describe('ProductDetailsPage', () => {
     expect(await answerWith([SPAR])).toContain(
       'The table starts on 23 Dec 2026. The oldest price may have started earlier.',
     );
+  });
+
+  it('keeps the prices and the badge when the national trend fails', async () => {
+    http.expectOne('/api/products/butter').flush({
+      slug: 'butter',
+      name: 'Butter',
+      category: 'milch',
+      unitType: 'WEIGHT',
+      stores: [SPAR],
+    });
+    (await nationalTrendRequest()).flush(null, { status: 500, statusText: 'Failed' });
+    await fixture.whenStable();
+
+    const text = textOf(page);
+    expect(text).toContain('€1.50 on 26 Dec 2026 Good price, 21% below usual');
+    expect(page.querySelector('app-price-chart')).not.toBeNull();
+    expect(text).toContain('The national price trend could not be loaded.');
+    expect(page.querySelector('[role=alert]')).toBeNull();
   });
 
   it('puts the product into the title of the browser tab', async () => {

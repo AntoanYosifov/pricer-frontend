@@ -1,0 +1,73 @@
+@if (trend.hasValue()) {
+  @let answer = trend.value();
+  @let group = answer.group;
+  @let percent = answer.percentVsYearAgo;
+  @let source = answer.source;
+  @if (chart(); as chart) {
+    @if (group !== null) {
+      @let latest = chart.last.month | date: 'MMM y';
+      <section class="panel">
+        <div class="words">
+          <h2>National price trend</h2>
+          &ngsp;
+          <p>
+            <span class="note">Food group</span>&ngsp;<br />
+            <span lang="de">{{ group.name }}</span>
+          </p>
+          &ngsp;
+          @if (percent !== null) {
+            <p>
+              @if (percent === 0) {
+                <span class="change">No change</span>
+                from a year before, in {{ latest }}
+              } @else {
+                <span class="change"
+                  >{{ abs(percent) | number: '1.1-1' }}%
+                  {{ percent < 0 ? 'lower' : 'higher' }}</span
+                >
+                than a year before, in {{ latest }}
+              }
+            </p>
+          }
+          <p class="note">
+            This is the average for the whole food group across Austria, not for this product or a
+            store. The value for {{ latest }} is provisional.
+          </p>
+        </div>
+
+        <div class="drawing">
+          <div class="plot">
+            <svg
+              [attr.viewBox]="'0 0 ' + chart.length + ' 1'"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path class="area" [attr.d]="chart.area" />
+              <path class="line" [attr.d]="chart.line" />
+            </svg>
+            <div class="base" [style.bottom.%]="chart.baseHeight * 100" aria-hidden="true"></div>
+          </div>
+          <p class="ends">
+            <span
+              >{{ chart.first.month | date: 'MMM y' }}:
+              {{ chart.first.index | number: '1.1-1' }}</span
+            >
+            &ngsp;<span>{{ latest }}: {{ chart.last.index | number: '1.1-1' }}</span>
+          </p>
+          &ngsp;
+          <p class="note">
+            <span class="swatch" aria-hidden="true"></span>100 is the average of
+            {{ answer.baseYear }}. These are index values, not euros.
+          </p>
+        </div>
+
+        <p class="note source">
+          <a lang="de" [href]="source.url">{{ source.text }}</a>,
+          <a [href]="source.licenseUrl">{{ source.license }}</a>. {{ source.note }}
+        </p>
+      </section>
+    }
+  }
+} @else if (trend.error()) {
+  <p class="panel note">The national price trend could not be loaded.</p>
+}
