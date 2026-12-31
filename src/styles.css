@@ -1,3 +1,5 @@
+@import '@fontsource-variable/outfit';
+
 :root {
   --ink: #000;
   --ink-soft: #43484f;
@@ -10,8 +12,8 @@
   --edge: rgb(255 255 255 / 85%);
 
   color-scheme: light;
-  /* Geometric faces that ship with the reader's device: Apple, Windows, Android. */
-  font-family: 'Avenir Next', Avenir, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Outfit Variable', 'Avenir Next', 'Segoe UI', Roboto, sans-serif;
+  font-weight: 350;
   line-height: 1.4;
   color: var(--ink);
   background: var(--sky);
@@ -45,7 +47,7 @@ h2,
 h3,
 p {
   margin: 0;
-  font-weight: 500;
+  font-weight: 450;
 }
 
 p {

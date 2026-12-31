@@ -5,8 +5,9 @@
 .price {
   grid-area: price;
   font-size: var(--price-size, 1.75rem);
+  font-weight: 325;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .when {
