@@ -11,6 +11,18 @@ section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
+  overflow-wrap: break-word;
+}
+
+/* The official names hold long German words. */
+span[lang='de'] {
+  hyphens: auto;
+}
+
+.failed {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
 }
 
 @media (width >= 60rem) {
@@ -28,9 +40,6 @@ section {
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-content: start;
-  overflow-wrap: break-word;
-  /* The official names hold long German words. */
-  hyphens: auto;
 }
 
 h2 {

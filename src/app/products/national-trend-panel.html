@@ -17,16 +17,15 @@
           &ngsp;
           @if (percent !== null) {
             <p>
-              @if (percent === 0) {
-                <span class="change">No change</span>
-                from a year before, in {{ latest }}
-              } @else {
-                <span class="change"
-                  >{{ abs(percent) | number: '1.1-1' }}%
-                  {{ percent < 0 ? 'lower' : 'higher' }}</span
-                >
-                than a year before, in {{ latest }}
-              }
+              In {{ latest }}
+              <span class="change">
+                @if (percent === 0) {
+                  almost no change
+                } @else {
+                  {{ abs(percent) | number: '1.1-1' }}% {{ percent < 0 ? 'lower' : 'higher' }}
+                }
+              </span>
+              {{ percent === 0 ? 'from' : 'than' }} a year before
             </p>
           }
           <p class="note">
@@ -57,7 +56,13 @@
           &ngsp;
           <p class="note">
             <span class="swatch" aria-hidden="true"></span>100 is the average of
-            {{ answer.baseYear }}. These are index values, not euros.
+            {{ answer.baseYear }}. These are index values, not euros. Highest:
+            {{ chart.highest.index | number: '1.1-1' }} in
+            {{ chart.highest.month | date: 'MMM y' }}. Lowest:
+            {{ chart.lowest.index | number: '1.1-1' }} in {{ chart.lowest.month | date: 'MMM y' }}.
+            @if (chart.hasGap) {
+              A gap is a month without a value.
+            }
           </p>
         </div>
 
@@ -69,5 +74,8 @@
     }
   }
 } @else if (trend.error()) {
-  <p class="panel note">The national price trend could not be loaded.</p>
+  <div class="panel failed">
+    <p class="note">The national price trend could not be loaded.</p>
+    <button class="pill" type="button" (click)="trend.reload()">Try again</button>
+  </div>
 }

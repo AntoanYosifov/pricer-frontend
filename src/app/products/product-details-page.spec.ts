@@ -43,7 +43,7 @@ describe('ProductDetailsPage', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProductDetailsPage);
     page = fixture.nativeElement as HTMLElement;
-    fixture.componentRef.setInput('slug', 'butter');
+    fixture.componentRef.setInput('slug', 's-budget-butter');
     fixture.detectChanges();
   });
 
@@ -54,13 +54,13 @@ describe('ProductDetailsPage', () => {
 
   async function answerWith(stores: StoreDetails[]): Promise<string> {
     const body: ProductDetails = {
-      slug: 'butter',
+      slug: 's-budget-butter',
       name: 'Butter',
       category: 'milch',
       unitType: 'WEIGHT',
       stores,
     };
-    http.expectOne('/api/products/butter').flush(body);
+    http.expectOne('/api/products/s-budget-butter').flush(body);
     (await nationalTrendRequest()).flush(NO_TREND);
     await fixture.whenStable();
     return textOf(page);
@@ -68,11 +68,11 @@ describe('ProductDetailsPage', () => {
 
   /** The page only asks for the trend once it knows the product. */
   function nationalTrendRequest(): Promise<TestRequest> {
-    return vi.waitFor(() => http.expectOne('/api/products/butter/national-trend'));
+    return vi.waitFor(() => http.expectOne('/api/products/s-budget-butter/national-trend'));
   }
 
   async function failWith(status: number): Promise<void> {
-    http.expectOne('/api/products/butter').flush(null, { status, statusText: 'Failed' });
+    http.expectOne('/api/products/s-budget-butter').flush(null, { status, statusText: 'Failed' });
     await fixture.whenStable();
   }
 
@@ -163,8 +163,8 @@ describe('ProductDetailsPage', () => {
   });
 
   it('keeps the prices and the badge when the national trend fails', async () => {
-    http.expectOne('/api/products/butter').flush({
-      slug: 'butter',
+    http.expectOne('/api/products/s-budget-butter').flush({
+      slug: 's-budget-butter',
       name: 'Butter',
       category: 'milch',
       unitType: 'WEIGHT',
@@ -254,8 +254,8 @@ describe('ProductDetailsPage', () => {
   it('shows the error state and logs the field when the answer has another shape', async () => {
     const logged = vi.spyOn(console, 'error').mockReturnValue();
     const { history, ...rest } = SPAR;
-    http.expectOne('/api/products/butter').flush({
-      slug: 'butter',
+    http.expectOne('/api/products/s-budget-butter').flush({
+      slug: 's-budget-butter',
       name: 'Butter',
       category: 'milch',
       unitType: 'WEIGHT',

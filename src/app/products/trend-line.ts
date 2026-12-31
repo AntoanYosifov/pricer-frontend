@@ -10,6 +10,11 @@ export interface TrendLine {
   baseHeight: number;
   first: TrendMonth;
   last: TrendMonth;
+  /** The latest month where several are equal. */
+  highest: TrendMonth;
+  lowest: TrendMonth;
+  /** A month between the first and the last has no value. */
+  hasGap: boolean;
 }
 
 /** The average of the base year, by definition of the index. */
@@ -23,8 +28,11 @@ export function toTrendLine(oldestFirst: TrendMonth[]): TrendLine | null {
   const last = oldestFirst.at(-1);
   if (first === undefined || last === undefined || oldestFirst.length < 2) return null;
 
-  const highest = Math.max(BASE_INDEX, ...oldestFirst.map(({ index }) => index));
-  const toHeight = (index: number) => (index / highest) * HIGHEST_INDEX_AT;
+  const highest = oldestFirst.reduce((best, entry) => (entry.index >= best.index ? entry : best));
+  const lowest = oldestFirst.reduce((best, entry) => (entry.index <= best.index ? entry : best));
+  const length = monthsBetween(first.month, last.month);
+  const top = Math.max(BASE_INDEX, highest.index);
+  const toHeight = (index: number) => (index / top) * HIGHEST_INDEX_AT;
   const points = oldestFirst.map(({ month, index }) => ({
     x: monthsBetween(first.month, month),
     y: 1 - toHeight(index),
@@ -32,10 +40,13 @@ export function toTrendLine(oldestFirst: TrendMonth[]): TrendLine | null {
 
   return {
     ...toPaths(points),
-    length: monthsBetween(first.month, last.month),
+    length,
     baseHeight: toHeight(BASE_INDEX),
     first,
     last,
+    highest,
+    lowest,
+    hasGap: oldestFirst.length < length + 1,
   };
 }
 
