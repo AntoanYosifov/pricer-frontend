@@ -1,0 +1,75 @@
+@let days = chart().days;
+@let length = chart().length;
+@let usualHeight = chart().usualHeight;
+@let day = marked();
+@let left = ((day.day + 0.5) / length) * 100;
+@let price = day.price === null ? 'Unavailable' : (day.price | currency: 'EUR');
+@let date = day.observedOn | date: 'd MMM y';
+@let note = isLowest() ? ', lowest shown' : '';
+@let promotion = day.onPromotion ? ', on promotion' : '';
+@let labelOnTheLeft = left > 60;
+
+<div class="plot">
+  <svg [attr.viewBox]="'0 0 ' + length + ' 1'" preserveAspectRatio="none" aria-hidden="true">
+    @for (entry of days; track entry.day) {
+      @if (entry.price !== null) {
+        <line
+          class="bar"
+          [class.promotion]="entry.onPromotion"
+          [attr.x1]="entry.day + 0.5"
+          [attr.x2]="entry.day + 0.5"
+          y1="1"
+          [attr.y2]="1 - entry.height"
+        />
+      }
+    }
+    <path class="line" [attr.d]="line()" />
+  </svg>
+
+  @if (usualHeight !== null) {
+    <div
+      class="usual"
+      [class.right]="left < 30"
+      [style.bottom.%]="usualHeight * 100"
+      aria-hidden="true"
+    >
+      <span>Usual {{ usualPrice() | currency: 'EUR' }}</span>
+    </div>
+  }
+
+  <div class="marker" [style.left.%]="left" aria-hidden="true">
+    @if (day.price !== null) {
+      <span class="point" [style.bottom.%]="day.height * 100"></span>
+    }
+    <span class="label" [class.before]="labelOnTheLeft">
+      <span class="label-price">{{ price }}</span>
+      <span class="label-note">{{ date }}</span>
+      @if (isLowest()) {
+        <span class="label-note">Lowest shown</span>
+      }
+    </span>
+  </div>
+
+  <input
+    type="range"
+    min="0"
+    [max]="length - 1"
+    [value]="day.day"
+    [attr.aria-label]="'Day in the price history at ' + retailerName()"
+    [attr.aria-valuetext]="price + ' on ' + date + note + promotion"
+    (input)="pick($event.target)"
+    (pointermove)="follow($event)"
+    (pointerleave)="leave($event)"
+  />
+</div>
+
+<div class="ends" aria-hidden="true">
+  <span>{{ days[0]?.observedOn | date: 'd MMM y' }}</span>
+  <span>{{ days.at(-1)?.observedOn | date: 'd MMM y' }}</span>
+</div>
+<p class="key">
+  Each bar is a day with a price.
+  @if (hasPromotion()) {
+    <span class="swatch" aria-hidden="true"></span> Amber bars were on promotion.
+  }
+</p>

@@ -1,0 +1,156 @@
+:host {
+  display: block;
+}
+
+.plot {
+  position: relative;
+  height: clamp(14rem, 34vw, 20rem);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bar,
+.line {
+  fill: none;
+  /* The drawing is stretched to the width of the page, the strokes are not. */
+  vector-effect: non-scaling-stroke;
+}
+
+.bar {
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+@media (width < 40rem) {
+  .bar {
+    stroke-width: 1.25px;
+  }
+}
+
+.bar.promotion {
+  stroke: var(--amber);
+}
+
+.line {
+  stroke: var(--amber-line);
+  stroke-width: 3px;
+}
+
+.usual {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-bottom: 1px dashed var(--ink-soft);
+}
+
+.usual span {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 0;
+  font-size: 0.8125rem;
+}
+
+/* Makes room for a marker near the left edge. */
+.usual.right span {
+  right: 0;
+  left: auto;
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(transparent 0.75rem, var(--ink) 0.75rem);
+}
+
+.marker::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.point {
+  position: absolute;
+  left: -6px;
+  width: 14px;
+  height: 14px;
+  margin-bottom: -7px;
+  background: #fff;
+  border: 3px solid var(--amber-line);
+  border-radius: 50%;
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0.875rem;
+  display: grid;
+  white-space: nowrap;
+}
+
+.label.before {
+  right: 0.875rem;
+  left: auto;
+  text-align: right;
+}
+
+.label-price {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.label-note {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+/* Invisible, but it gives the chart arrow keys, dragging and a spoken value. */
+input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: crosshair;
+  opacity: 0;
+  touch-action: pan-y;
+}
+
+.plot:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.key {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: 0.5rem;
+  background: var(--amber);
+  border-radius: 50%;
+}
