@@ -106,7 +106,8 @@ td {
 .yes {
   padding: 0.2rem 0.7rem;
   font-size: 0.875rem;
-  background: var(--amber);
+  color: #fff;
+  background: var(--promotion);
   border-radius: 999px;
 }
 

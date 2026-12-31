@@ -35,7 +35,7 @@ svg {
 }
 
 .bar.promotion {
-  stroke: var(--amber-line);
+  stroke: var(--promotion);
 }
 
 .line {
@@ -83,6 +83,7 @@ svg {
 
 /* Above the drawing, so the label never covers it, however large the reader's text is. */
 .label-row {
+  container-type: inline-size;
   display: flex;
   margin-bottom: 0.75rem;
 }
@@ -108,6 +109,13 @@ svg {
   min-height: 1.4em;
 }
 
+/* Very large text: the note can take two lines. Keeping both free stops the chart from jumping. */
+@container (width < 11em) {
+  .label-extra {
+    min-height: 2.8em;
+  }
+}
+
 .label-extra::first-letter {
   text-transform: uppercase;
 }
@@ -123,7 +131,7 @@ input {
   opacity: 0;
 }
 
-.plot:has(input:focus-visible) {
+.plot:not(.focused-by-click):has(input:focus-visible) {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
@@ -150,18 +158,20 @@ input {
 
 .swatch {
   display: inline-block;
-  width: 0.625rem;
-  height: 0.625rem;
+  width: 1.25rem;
   margin-right: 0.375rem;
-  background: var(--amber-line);
-  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.swatch.price {
+  border-top: 3px solid var(--amber-line);
+}
+
+.swatch.bars {
+  height: 0.75rem;
+  background: repeating-linear-gradient(90deg, var(--promotion) 0 2px, transparent 2px 5px);
 }
 
 .swatch.dashes {
-  width: 1.25rem;
-  height: 0;
-  vertical-align: middle;
-  background: none;
   border-top: 1px dashed var(--ink-soft);
-  border-radius: 0;
 }

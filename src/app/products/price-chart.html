@@ -19,7 +19,12 @@
 
 <div
   class="plot"
-  (pointerdown)="press($event)"
+  [class.focused-by-click]="focusedByClick()"
+  (mousedown)="focusSlider($event, slider)"
+  (pointerdown)="startPress($event)"
+  (pointerup)="endPress($event)"
+  (pointercancel)="cancelPress($event)"
+  (lostpointercapture)="endPress($event)"
   (pointermove)="move($event)"
   (pointerleave)="leave()"
 >
@@ -50,6 +55,7 @@
   </div>
 
   <input
+    #slider
     type="range"
     min="0"
     [max]="days.length - 1"
@@ -57,6 +63,8 @@
     [attr.aria-label]="'Day in the price history at ' + retailerName()"
     [attr.aria-valuetext]="price + ' on ' + date + (note ? ', ' + note : '')"
     (input)="pickByKey($event.target)"
+    (keydown)="focusedByClick.set(false)"
+    (blur)="loseFocus($event)"
   />
 </div>
 
@@ -71,8 +79,9 @@
       A gap is a day without a price.
     }
   </li>
+  <li><span class="swatch price" aria-hidden="true"></span>Price</li>
   @if (hasPromotion()) {
-    <li><span class="swatch" aria-hidden="true"></span>On promotion</li>
+    <li><span class="swatch bars" aria-hidden="true"></span>On promotion</li>
   }
   @if (usualHeight !== null) {
     <li>
