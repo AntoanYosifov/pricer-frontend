@@ -1,0 +1,28 @@
+name: Independent review
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: independent-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Pull requests 5 and 7 were merged before anyone but their author had checked the final code.
+  reviewed:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: The latest commit was reviewed by someone other than its author
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if grep -qF "Reviewed commit: $HEAD" <<< "$BODY"; then exit 0; fi
+          if grep -qE '^Reviewed commit: not needed, .{10,}' <<< "$BODY"; then exit 0; fi
+          echo "::error::Nobody but the author has checked commit $HEAD. Fix: run the critic agent (.claude/agents/critic.md) on it, handle its findings, and write 'Reviewed commit: $HEAD' into the description. For a small change without logic: 'Reviewed commit: not needed, <reason>'."
+          exit 1

@@ -10,6 +10,12 @@
 
 <!-- Tests added or run, and what was checked in a real browser. Say what wasn't tested. -->
 
+## Independent review
+
+<!-- What someone other than the author found, and what became of it. A check fails until the line names the latest commit. -->
+
+Reviewed commit:
+
 ## Checklist
 
 - [ ] Format check, lint, tests and build pass locally
