@@ -3,13 +3,16 @@ import { Component, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { LastProductPage } from './last-product-page';
+import { PriceChart } from './price-chart';
+import { toChartDays } from './price-chart-days';
 import { toPricePeriods } from './price-periods';
 import { injectProductDetails } from './product-api';
 import { StorePriceText } from './store-price-text';
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, RouterLink, StorePriceText],
+  imports: [CurrencyPipe, DatePipe, PriceChart, RouterLink, StorePriceText],
   selector: 'app-product-details-page',
+  styleUrl: './product-details-page.css',
   templateUrl: './product-details-page.html',
 })
 export class ProductDetailsPage {
@@ -19,9 +22,11 @@ export class ProductDetailsPage {
   protected readonly product = injectProductDetails(this.slug);
   protected readonly stores = computed(() =>
     this.product.hasValue()
-      ? this.product
-          .value()
-          .stores.map((store) => ({ ...store, periods: toPricePeriods(store.history) }))
+      ? this.product.value().stores.map((store) => ({
+          ...store,
+          chart: toChartDays(store.history, store.badge.usualPrice),
+          periods: toPricePeriods(store.history),
+        }))
       : [],
   );
   /** Leads back to the page of the list the reader came from. */

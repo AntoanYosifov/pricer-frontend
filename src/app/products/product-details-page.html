@@ -1,88 +1,108 @@
 <main>
-  <p><a routerLink="/" [queryParams]="listPage">All products</a></p>
+  <p><a class="pill" routerLink="/" [queryParams]="listPage">All products</a></p>
   <h1>{{ product.hasValue() ? product.value().name : 'Product' }}</h1>
 
   @if (product.isLoading()) {
-    <p role="status">Loading prices…</p>
+    <p class="note" role="status">Loading prices…</p>
   } @else if (product.hasValue()) {
     @for (store of stores(); track store.retailerCode) {
       <section>
-        <h2>{{ store.retailerName }}</h2>
-        <p>
-          <app-store-price [store]="store" />
-          @if (store.badge.usualPrice !== null) {
-            <br />
-            Usual price: {{ store.badge.usualPrice | currency: 'EUR' }}
+        <div class="panel now">
+          <h2>{{ store.retailerName }}</h2>
+          &ngsp;
+          <p class="latest">
+            <app-store-price [store]="store" />
+            @if (store.badge.usualPrice !== null) {
+              &ngsp;<span class="usual">
+                Usual price: {{ store.badge.usualPrice | currency: 'EUR' }}
+              </span>
+            }
+          </p>
+          &ngsp;
+          @if (store.url) {
+            <a class="pill pill-strong shop" [href]="store.url"
+              >See it at {{ store.retailerName }}</a
+            >
+            &ngsp;
           }
-        </p>
-        @if (store.url) {
-          <p>
-            <a [href]="store.url">See it at {{ store.retailerName }}</a>
-          </p>
-        }
+        </div>
         @if (store.periods.length > 0) {
-          <table>
-            <caption>
-              Price history at
-              {{
-                store.retailerName
-              }}, newest first
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Dates</th>
-                <th scope="col">Price</th>
-                <th scope="col">On promotion</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (period of store.periods; track period.from) {
+          <div class="panel history">
+            <h3>Price history at {{ store.retailerName }}</h3>
+            @if (store.chart; as chart) {
+              <app-price-chart
+                [chart]="chart"
+                [usualPrice]="store.badge.usualPrice"
+                [retailerName]="store.retailerName"
+              />
+            }
+          </div>
+          <div class="panel periods">
+            <table>
+              <caption>
+                All prices at
+                {{
+                  store.retailerName
+                }}, newest first
+              </caption>
+              <thead>
                 <tr>
-                  <td>
-                    {{ period.from | date: 'd MMM y' }}
-                    @if (period.to !== period.from) {
-                      to {{ period.to | date: 'd MMM y' }}
-                    }
-                  </td>
-                  <td>
-                    @if (period.price !== null) {
-                      {{ period.price | currency: 'EUR' }}
-                    } @else {
-                      Unavailable
-                    }
-                  </td>
-                  <td>
-                    @switch (period.onPromotion) {
-                      @case (true) {
-                        Yes
-                      }
-                      @case (false) {
-                        No
-                      }
-                      @default {
-                        Unknown
-                      }
-                    }
-                  </td>
+                  <th scope="col">Dates</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">On promotion</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-          <p>
-            The table starts on {{ store.history[0]?.observedOn | date: 'd MMM y' }}. The oldest
-            price may have started earlier. Days on which we didn't check are left out.
-          </p>
+              </thead>
+              <tbody>
+                @for (period of store.periods; track period.from) {
+                  <tr>
+                    <td>
+                      {{ period.from | date: 'd MMM y' }}
+                      @if (period.to !== period.from) {
+                        to {{ period.to | date: 'd MMM y' }}
+                      }
+                    </td>
+                    <td class="period-price">
+                      @if (period.price !== null) {
+                        {{ period.price | currency: 'EUR' }}
+                      } @else {
+                        Unavailable
+                      }
+                    </td>
+                    <td>
+                      @switch (period.onPromotion) {
+                        @case (true) {
+                          <span class="yes">Yes</span>
+                        }
+                        @case (false) {
+                          No
+                        }
+                        @default {
+                          Unknown
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <p class="note">
+              The table starts on {{ store.history[0]?.observedOn | date: 'd MMM y' }}. The oldest
+              price may have started earlier. Days on which we didn't check are left out.
+            </p>
+          </div>
         } @else {
-          <p>No recent prices recorded.</p>
+          <p class="panel">No recent prices recorded.</p>
         }
       </section>
     } @empty {
-      <p>No store tracked yet</p>
+      <p class="panel alone">No store tracked yet</p>
     }
   } @else if (product.statusCode() === 404) {
-    <p role="alert">We don't know this product.</p>
+    <p class="panel alone" role="alert">We don't know this product.</p>
   } @else {
-    <p role="alert">The prices could not be loaded.</p>
-    <button type="button" (click)="product.reload()">Try again</button>
+    <div class="panel alone">
+      <p role="alert">The prices could not be loaded.</p>
+      <button class="pill pill-strong" type="button" (click)="product.reload()">Try again</button>
+    </div>
   }
 </main>
