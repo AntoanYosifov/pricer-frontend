@@ -28,6 +28,9 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm test
+        env:
+          # In UTC the tests for the change to summer time can't fail.
+          TZ: Europe/Vienna
       - run: npm run build
 
   gitleaks:
