@@ -1,8 +1,12 @@
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LastProductPage } from './last-product-page';
-import { ProductDetails, StoreDetails } from './product';
+import { NationalTrend, ProductDetails, StoreDetails } from './product';
 import { ProductDetailsPage } from './product-details-page';
 
 const SPAR: StoreDetails = {
@@ -20,6 +24,21 @@ const SPAR: StoreDetails = {
   ],
 };
 
+const NO_TREND: NationalTrend = {
+  group: null,
+  latestMonth: null,
+  percentVsYearAgo: null,
+  baseYear: 2020,
+  months: [],
+  source: {
+    text: 'Source',
+    url: 'https://s.example',
+    license: 'L',
+    licenseUrl: 'https://l.example',
+    note: 'Note',
+  },
+};
+
 describe('ProductDetailsPage', () => {
   let fixture: ComponentFixture<ProductDetailsPage>;
   let page: HTMLElement;
@@ -30,7 +49,7 @@ describe('ProductDetailsPage', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProductDetailsPage);
     page = fixture.nativeElement as HTMLElement;
-    fixture.componentRef.setInput('slug', 'butter');
+    fixture.componentRef.setInput('slug', 's-budget-butter');
     fixture.detectChanges();
   });
 
@@ -41,19 +60,25 @@ describe('ProductDetailsPage', () => {
 
   async function answerWith(stores: StoreDetails[]): Promise<string> {
     const body: ProductDetails = {
-      slug: 'butter',
+      slug: 's-budget-butter',
       name: 'Butter',
       category: 'milch',
       unitType: 'WEIGHT',
       stores,
     };
-    http.expectOne('/api/products/butter').flush(body);
+    http.expectOne('/api/products/s-budget-butter').flush(body);
+    (await nationalTrendRequest()).flush(NO_TREND);
     await fixture.whenStable();
     return textOf(page);
   }
 
+  /** The page only asks for the trend once it knows the product. */
+  function nationalTrendRequest(): Promise<TestRequest> {
+    return vi.waitFor(() => http.expectOne('/api/products/s-budget-butter/national-trend'));
+  }
+
   async function failWith(status: number): Promise<void> {
-    http.expectOne('/api/products/butter').flush(null, { status, statusText: 'Failed' });
+    http.expectOne('/api/products/s-budget-butter').flush(null, { status, statusText: 'Failed' });
     await fixture.whenStable();
   }
 
@@ -143,6 +168,24 @@ describe('ProductDetailsPage', () => {
     );
   });
 
+  it('keeps the prices and the badge when the national trend fails', async () => {
+    http.expectOne('/api/products/s-budget-butter').flush({
+      slug: 's-budget-butter',
+      name: 'Butter',
+      category: 'milch',
+      unitType: 'WEIGHT',
+      stores: [SPAR],
+    });
+    (await nationalTrendRequest()).flush(null, { status: 500, statusText: 'Failed' });
+    await fixture.whenStable();
+
+    const text = textOf(page);
+    expect(text).toContain('€1.50 on 26 Dec 2026 Good price, 21% below usual');
+    expect(page.querySelector('app-price-chart')).not.toBeNull();
+    expect(text).toContain('The national price trend could not be loaded.');
+    expect(page.querySelector('[role=alert]')).toBeNull();
+  });
+
   it('puts the product into the title of the browser tab', async () => {
     expect(document.title).toBe('Pricer');
 
@@ -217,8 +260,8 @@ describe('ProductDetailsPage', () => {
   it('shows the error state and logs the field when the answer has another shape', async () => {
     const logged = vi.spyOn(console, 'error').mockReturnValue();
     const { history, ...rest } = SPAR;
-    http.expectOne('/api/products/butter').flush({
-      slug: 'butter',
+    http.expectOne('/api/products/s-budget-butter').flush({
+      slug: 's-budget-butter',
       name: 'Butter',
       category: 'milch',
       unitType: 'WEIGHT',

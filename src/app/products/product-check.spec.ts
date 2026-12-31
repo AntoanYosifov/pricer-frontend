@@ -1,5 +1,5 @@
-import { ProductDetails, ProductPage } from './product';
-import { toProductDetails, toProductPage } from './product-check';
+import { NationalTrend, ProductDetails, ProductPage } from './product';
+import { toNationalTrend, toProductDetails, toProductPage } from './product-check';
 
 const PAGE: ProductPage = {
   products: [
@@ -182,5 +182,67 @@ describe('toProductDetails', () => {
     ['day', 'onPromotion', 'yes', 'answer.stores[0].history[1].onPromotion'],
   ])('refuses a %s whose %s is %j', (where, field, value, place) => {
     expect(() => toProductDetails(withChange(where, field, value))).toThrow(`${place} is missing`);
+  });
+});
+
+describe('toNationalTrend', () => {
+  const TREND: NationalTrend = {
+    group: { code: '01152', name: 'Butter und andere Fettstoffe aus der Milch' },
+    latestMonth: '2026-11',
+    percentVsYearAgo: -11.7,
+    baseYear: 2020,
+    months: [
+      { month: '2026-10', index: 131.2 },
+      { month: '2026-11', index: 130.05 },
+    ],
+    source: {
+      text: 'Datenquelle: Statistik Austria',
+      url: 'https://data.example',
+      license: 'CC BY 4.0',
+      licenseUrl: 'https://license.example',
+      note: 'Our own calculation.',
+    },
+  };
+
+  /** The trend with one value replaced: at the top, in the group, in the last month or in the source. */
+  function withChange(
+    where: 'trend' | 'group' | 'month' | 'source',
+    field: string,
+    value: unknown,
+  ): unknown {
+    const trend = structuredClone(TREND);
+    const { group, source } = trend;
+    const month = trend.months[1];
+    if (!group || !month) throw new Error('the sample needs a group and two months');
+    Object.assign({ trend, group, month, source }[where], { [field]: value });
+    return trend;
+  }
+
+  it('accepts a full answer, and one without a trend', () => {
+    expect(toNationalTrend(TREND)).toBe(TREND);
+    const empty = { ...TREND, group: null, latestMonth: null, percentVsYearAgo: null, months: [] };
+    expect(toNationalTrend(empty)).toBe(empty);
+  });
+
+  it.each<['trend' | 'group' | 'month' | 'source', string, unknown, string]>([
+    ['trend', 'group', undefined, 'answer.group'],
+    ['trend', 'latestMonth', undefined, 'answer.latestMonth'],
+    ['trend', 'percentVsYearAgo', undefined, 'answer.percentVsYearAgo'],
+    ['trend', 'percentVsYearAgo', '-11.7', 'answer.percentVsYearAgo'],
+    ['trend', 'baseYear', null, 'answer.baseYear'],
+    ['trend', 'months', null, 'answer.months'],
+    ['trend', 'source', null, 'answer.source'],
+    ['group', 'code', undefined, 'answer.group.code'],
+    ['group', 'name', undefined, 'answer.group.name'],
+    ['month', 'month', '2026-11-01', 'answer.months[1].month'],
+    ['month', 'month', '2026-13', 'answer.months[1].month'],
+    ['month', 'index', null, 'answer.months[1].index'],
+    ['source', 'text', undefined, 'answer.source.text'],
+    ['source', 'url', undefined, 'answer.source.url'],
+    ['source', 'license', undefined, 'answer.source.license'],
+    ['source', 'licenseUrl', undefined, 'answer.source.licenseUrl'],
+    ['source', 'note', undefined, 'answer.source.note'],
+  ])('refuses a %s whose %s is %j', (where, field, value, place) => {
+    expect(() => toNationalTrend(withChange(where, field, value))).toThrow(`${place} is missing`);
   });
 });

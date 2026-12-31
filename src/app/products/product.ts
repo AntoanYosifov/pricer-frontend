@@ -56,3 +56,24 @@ export interface StoreDetails extends StorePrice {
 export interface ProductDetails extends Omit<Product, 'stores'> {
   stores: StoreDetails[];
 }
+
+export interface TrendMonth {
+  /** Year and month, such as 2026-11. */
+  month: string;
+  /** Relative to the average of the base year, which is 100. Not a price in euros. */
+  index: number;
+}
+
+/** How prices of a whole food group moved in Austria. Often broader than the product, and never about one store. */
+export interface NationalTrend {
+  /** Null when there is no trend for the product. The months are empty then. */
+  group: { code: string; name: string } | null;
+  latestMonth: string | null;
+  /** Negative when prices are lower than a year before. */
+  percentVsYearAgo: number | null;
+  baseYear: number;
+  /** Oldest first. A month without a value is left out. */
+  months: TrendMonth[];
+  /** The licence of the data requires showing it. */
+  source: { text: string; url: string; license: string; licenseUrl: string; note: string };
+}

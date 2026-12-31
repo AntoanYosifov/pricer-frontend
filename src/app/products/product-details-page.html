@@ -99,6 +99,7 @@
     } @empty {
       <p class="panel alone">No store tracked yet</p>
     }
+    <app-national-trend [slug]="slug()" />
   } @else if (product.statusCode() === 404) {
     <p class="panel alone" role="alert">We don't know this product.</p>
   } @else {

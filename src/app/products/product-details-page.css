@@ -21,6 +21,10 @@ section + section {
   margin-top: 2.5rem;
 }
 
+app-national-trend {
+  margin-top: 2.5rem;
+}
+
 .now {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,7 @@
 import { httpResource, HttpResourceRef } from '@angular/common/http';
 import { Signal } from '@angular/core';
-import { ProductDetails, ProductPage } from './product';
-import { toProductDetails, toProductPage } from './product-check';
+import { NationalTrend, ProductDetails, ProductPage } from './product';
+import { toNationalTrend, toProductDetails, toProductPage } from './product-check';
 
 /** Loads again whenever the page number changes. Page numbers count from 1, the backend counts from 0. */
 export function injectProductPage(
@@ -18,6 +18,15 @@ export function injectProductDetails(
 ): HttpResourceRef<ProductDetails | undefined> {
   return httpResource(() => `/api/products/${encodeURIComponent(slug())}`, {
     parse: logFailure(toProductDetails),
+  });
+}
+
+/** Loads again whenever the slug changes. A product without a trend gets an answer without months. */
+export function injectNationalTrend(
+  slug: Signal<string>,
+): HttpResourceRef<NationalTrend | undefined> {
+  return httpResource(() => `/api/products/${encodeURIComponent(slug())}/national-trend`, {
+    parse: logFailure(toNationalTrend),
   });
 }
 
