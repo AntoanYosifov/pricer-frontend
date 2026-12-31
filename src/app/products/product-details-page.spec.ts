@@ -95,6 +95,23 @@ describe('ProductDetailsPage', () => {
     ]);
   });
 
+  it('draws the chart with the usual price of the store', async () => {
+    await answerWith([SPAR]);
+
+    const chart = page.querySelector('app-price-chart');
+    expect(chart?.querySelectorAll('.bar')).toHaveLength(3);
+    expect(chart?.textContent).toContain('€1.90');
+    expect(chart?.querySelector('.usual')).not.toBeNull();
+    expect(chart?.querySelector('input')?.getAttribute('aria-label')).toContain('SPAR');
+  });
+
+  it('says so when there are too few prices for a chart', async () => {
+    const text = await answerWith([{ ...SPAR, history: SPAR.history.slice(-1) }]);
+
+    expect(page.querySelector('app-price-chart')).toBeNull();
+    expect(text).toContain('too few prices for a chart');
+  });
+
   it('shows each store with its own values', async () => {
     const billa: StoreDetails = {
       retailerCode: 'billa',

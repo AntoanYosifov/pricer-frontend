@@ -13,6 +13,7 @@ h1 {
 
 section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 
@@ -33,7 +34,7 @@ h3 {
 }
 
 .latest {
-  --price-size: clamp(4rem, 9vw, 5.5rem);
+  --price-size: clamp(min(4rem, 20vw), 9vw, 5.5rem);
 
   display: flex;
   flex-direction: column;
@@ -59,12 +60,17 @@ h3 {
 
 @media (width >= 60rem) {
   section {
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 
   .periods {
     grid-column: 1 / -1;
   }
+}
+
+/* Only very large text needs it: the table then scrolls instead of the page. */
+.periods {
+  overflow-x: auto;
 }
 
 table {

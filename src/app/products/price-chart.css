@@ -4,7 +4,10 @@
 
 .plot {
   position: relative;
-  height: clamp(14rem, 34vw, 20rem);
+  height: clamp(200px, 26vw, 260px);
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
 }
 
 svg {
@@ -32,7 +35,7 @@ svg {
 }
 
 .bar.promotion {
-  stroke: var(--amber);
+  stroke: var(--amber-line);
 }
 
 .line {
@@ -47,32 +50,19 @@ svg {
   border-bottom: 1px dashed var(--ink-soft);
 }
 
-.usual span {
-  position: absolute;
-  bottom: 0.25rem;
-  left: 0;
-  font-size: 0.8125rem;
-}
-
-/* Makes room for a marker near the left edge. */
-.usual.right span {
-  right: 0;
-  left: auto;
-}
-
 .marker {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 2px;
   margin-left: -1px;
-  background: linear-gradient(transparent 0.75rem, var(--ink) 0.75rem);
+  background: var(--ink);
 }
 
 .marker::before {
   content: '';
   position: absolute;
-  top: 0.5rem;
+  top: -4px;
   left: -3px;
   width: 8px;
   height: 8px;
@@ -91,18 +81,17 @@ svg {
   border-radius: 50%;
 }
 
-.label {
-  position: absolute;
-  top: 0;
-  left: 0.875rem;
-  display: grid;
-  white-space: nowrap;
+/* Above the drawing, so the label never covers it, however large the reader's text is. */
+.label-row {
+  display: flex;
+  margin-bottom: 0.75rem;
 }
 
-.label.before {
-  right: 0.875rem;
-  left: auto;
-  text-align: right;
+/* Slides from the left edge to the right edge together with the marker, and never past them. */
+.label {
+  position: relative;
+  display: grid;
+  max-width: 100%;
 }
 
 .label-price {
@@ -115,16 +104,23 @@ svg {
   color: var(--ink-soft);
 }
 
-/* Invisible, but it gives the chart arrow keys, dragging and a spoken value. */
+.label-extra {
+  min-height: 1.4em;
+}
+
+.label-extra::first-letter {
+  text-transform: uppercase;
+}
+
+/* Invisible and for the keyboard and screen readers only. The plot itself handles mouse and touch. */
 input {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   margin: 0;
-  cursor: crosshair;
+  pointer-events: none;
   opacity: 0;
-  touch-action: pan-y;
 }
 
 .plot:has(input:focus-visible) {
@@ -134,6 +130,7 @@ input {
 
 .ends {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   margin-top: 0.5rem;
   font-size: 0.8125rem;
@@ -141,16 +138,30 @@ input {
 }
 
 .key {
-  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0;
+  margin: 0.75rem 0 0;
   font-size: 0.875rem;
   color: var(--ink-soft);
+  list-style: none;
 }
 
 .swatch {
   display: inline-block;
   width: 0.625rem;
   height: 0.625rem;
-  margin-left: 0.5rem;
-  background: var(--amber);
+  margin-right: 0.375rem;
+  background: var(--amber-line);
   border-radius: 50%;
+}
+
+.swatch.dashes {
+  width: 1.25rem;
+  height: 0;
+  vertical-align: middle;
+  background: none;
+  border-top: 1px dashed var(--ink-soft);
+  border-radius: 0;
 }

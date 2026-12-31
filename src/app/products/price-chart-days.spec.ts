@@ -41,18 +41,28 @@ describe('toChartDays', () => {
     expect(chart?.usualHeight).toBeGreaterThan(chart?.days[0]?.height ?? 1);
   });
 
-  it('marks the latest of the lowest days and never an unavailable one', () => {
+  it('finds the latest of the lowest days and never an unavailable one', () => {
     const chart = toChartDays(
       [day('2026-12-01', 1), day('2026-12-02', 1), day('2026-12-03', null), day('2026-12-04', 2)],
-      null,
+      2,
     );
 
-    expect(chart?.lowest.observedOn).toBe('2026-12-02');
-    expect(chart?.changed).toBe(true);
+    expect(chart?.lowest?.observedOn).toBe('2026-12-02');
   });
 
-  it('knows when the price never changed', () => {
-    expect(toChartDays([day('2026-12-01', 1), day('2026-12-02', 1)], 1)?.changed).toBe(false);
+  it.each([
+    ['is the usual one again after a rise', 1],
+    ['has no usual price to compare with', null],
+  ])('praises no price as the lowest when it %s', (_, usualPrice) => {
+    const history = [day('2026-12-01', 1), day('2026-12-02', 1.3), day('2026-12-03', 1)];
+
+    expect(toChartDays(history, usualPrice)?.lowest).toBeNull();
+  });
+
+  it('knows the latest day with a price', () => {
+    const history = [day('2026-12-01', 1), day('2026-12-02', 2), day('2026-12-03', null)];
+
+    expect(toChartDays(history, null)?.latest.observedOn).toBe('2026-12-02');
   });
 
   it('survives prices of zero', () => {
@@ -69,6 +79,13 @@ describe('toLinePath', () => {
 
   it('is one line while every day has a price', () => {
     expect(pathOf([day('2026-12-01', 2), day('2026-12-02', 1)]).match(/M/g)).toHaveLength(1);
+  });
+
+  it('runs at the height of each price, with a step where it changes', () => {
+    const days = toChartDays([day('2026-12-01', 2), day('2026-12-02', 1)], null)?.days ?? [];
+    const [high, low] = days.map(({ height }) => String(1 - height));
+
+    expect(toLinePath(days)).toBe(`M0 ${String(high)}H1V${String(low)}H2`);
   });
 
   it.each([
