@@ -19,10 +19,12 @@
 
 <div
   class="plot"
+  [class.focused-by-click]="focusedByClick()"
   (mousedown)="focusSlider($event, slider)"
   (pointerdown)="startPress($event)"
   (pointerup)="endPress()"
   (pointercancel)="cancelPress()"
+  (lostpointercapture)="endPress()"
   (pointermove)="move($event)"
   (pointerleave)="leave()"
 >
@@ -61,6 +63,8 @@
     [attr.aria-label]="'Day in the price history at ' + retailerName()"
     [attr.aria-valuetext]="price + ' on ' + date + (note ? ', ' + note : '')"
     (input)="pickByKey($event.target)"
+    (keydown)="focusedByClick.set(false)"
+    (blur)="focusedByClick.set(false)"
   />
 </div>
 

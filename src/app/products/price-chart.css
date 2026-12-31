@@ -131,7 +131,7 @@ input {
   opacity: 0;
 }
 
-.plot:has(input:focus-visible) {
+.plot:not(.focused-by-click):has(input:focus-visible) {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }

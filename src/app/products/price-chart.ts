@@ -20,6 +20,8 @@ export class PriceChart {
   private readonly hovered = signal<ChartDay | undefined>(undefined);
   /** What was picked before the current press. */
   private press: { before: ChartDay | undefined } | undefined;
+  /** The browser shows the focus frame after a click too, because the focus is set by code. Only key users need it. */
+  protected readonly focusedByClick = signal(false);
   protected readonly marked = computed(
     () => this.hovered() ?? this.picked() ?? this.chart().lowest ?? this.chart().latest,
   );
@@ -43,7 +45,8 @@ export class PriceChart {
   }
 
   protected startPress(event: PointerEvent): void {
-    if (event.button !== 0) return;
+    // Ctrl and click opens the menu on a Mac. A second finger is not primary.
+    if (event.button !== 0 || event.ctrlKey || !event.isPrimary) return;
     // Without the capture a drag would end at the edge of the chart.
     if (event.currentTarget instanceof HTMLElement) {
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -67,10 +70,13 @@ export class PriceChart {
   protected focusSlider(event: MouseEvent, slider: HTMLInputElement): void {
     if (event.button !== 0) return;
     event.preventDefault();
+    this.focusedByClick.set(true);
     slider.focus({ preventScroll: true });
   }
 
   protected move(event: PointerEvent): void {
+    // The end of a press can get lost, for example in a menu.
+    if (event.pointerType === 'mouse' && event.buttons === 0) this.endPress();
     const target = this.press === undefined ? this.hovered : this.picked;
     target.set(this.dayUnder(event));
   }
