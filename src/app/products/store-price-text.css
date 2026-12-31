@@ -1,0 +1,45 @@
+:host {
+  display: contents;
+}
+
+.price {
+  grid-area: price;
+  font-size: var(--price-size, 1.75rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.when {
+  grid-area: when;
+  justify-self: start;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.badge {
+  grid-area: badge;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* Most prices are normal. Only a price worth noticing gets a filled badge. */
+.badge[data-type='LOWEST_SEEN'],
+.badge[data-type='GOOD_PRICE'],
+.badge[data-type='HIGHER_THAN_USUAL'] {
+  padding: 0.2rem 0.7rem;
+  color: var(--ink);
+  border-radius: 999px;
+}
+
+.badge[data-type='LOWEST_SEEN'] {
+  color: #fff;
+  background: var(--ink);
+}
+
+.badge[data-type='GOOD_PRICE'] {
+  background: var(--amber);
+}
+
+.badge[data-type='HIGHER_THAN_USUAL'] {
+  background: #a9c8e2;
+}

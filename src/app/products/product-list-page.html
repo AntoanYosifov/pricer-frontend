@@ -1,33 +1,33 @@
 <main>
-  <h1>Pricer</h1>
+  <h1>Is now a good time to buy?</h1>
+  <p class="lead">Supermarket prices, compared with what the same product cost before.</p>
 
   @if (productPage.isLoading()) {
-    <p role="status">Loading prices…</p>
+    <p class="loading" role="status">Loading prices…</p>
   }
 
   @if (shownPage(); as current) {
-    <ul>
+    <ul class="products">
       @for (product of current.products; track product.slug) {
-        <li>
+        <li class="product">
           <h2>
             <a [routerLink]="['/products', product.slug]">{{ product.name }}</a>
           </h2>
           @for (store of product.stores; track store.retailerCode) {
-            <p>
+            <p class="store">
               @if (store.url) {
-                <a [href]="store.url">{{ store.retailerName }}</a>
+                <a class="retailer" [href]="store.url">{{ store.retailerName }}</a>&ngsp;
               } @else {
-                {{ store.retailerName }}
+                <span class="retailer">{{ store.retailerName }}</span>&ngsp;
               }
-              <br />
               <app-store-price [store]="store" />
             </p>
           } @empty {
-            <p>No store tracked yet</p>
+            <p class="note">No store tracked yet</p>
           }
         </li>
       } @empty {
-        <li>
+        <li class="product">
           @if (current.totalProducts > 0) {
             This page doesn't exist. <a routerLink="/">Go to the first page</a>
           } @else {
@@ -40,16 +40,22 @@
       <nav aria-label="Pages">
         @let pageNumber = current.page + 1;
         @if (pageNumber > 1) {
-          <a routerLink="/" [queryParams]="{ page: pageNumber - 1 }">Previous</a>
+          <a class="pill" routerLink="/" [queryParams]="{ page: pageNumber - 1 }">Previous</a>
         }
-        Page {{ pageNumber }} of {{ current.totalPages }} ({{ current.totalProducts }} products)
+        <span class="position">
+          Page {{ pageNumber }} of {{ current.totalPages }} ({{ current.totalProducts }} products)
+        </span>
         @if (pageNumber < current.totalPages) {
-          <a routerLink="/" [queryParams]="{ page: pageNumber + 1 }">Next</a>
+          <a class="pill" routerLink="/" [queryParams]="{ page: pageNumber + 1 }">Next</a>
         }
       </nav>
     }
   } @else if (!productPage.isLoading()) {
-    <p role="alert">The prices could not be loaded.</p>
-    <button type="button" (click)="productPage.reload()">Try again</button>
+    <div class="panel failure">
+      <p role="alert">The prices could not be loaded.</p>
+      <button class="pill pill-strong" type="button" (click)="productPage.reload()">
+        Try again
+      </button>
+    </div>
   }
 </main>

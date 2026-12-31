@@ -1,0 +1,115 @@
+main {
+  padding-top: 1.5rem;
+}
+
+h1 {
+  margin: 1.5rem 0 2rem;
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  overflow-wrap: break-word;
+}
+
+section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+section + section {
+  margin-top: 2.5rem;
+}
+
+.now {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+h2,
+h3 {
+  font-size: 1.125rem;
+}
+
+.latest {
+  --price-size: clamp(4rem, 9vw, 5.5rem);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  align-items: flex-start;
+}
+
+.usual,
+.note {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.shop {
+  margin-top: auto;
+}
+
+.history {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+@media (width >= 60rem) {
+  section {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .periods {
+    grid-column: 1 / -1;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+th {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+th,
+td {
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--edge);
+}
+
+.period-price {
+  font-size: 1.125rem;
+}
+
+.yes {
+  padding: 0.2rem 0.7rem;
+  font-size: 0.875rem;
+  background: var(--amber);
+  border-radius: 999px;
+}
+
+.periods .note {
+  margin-top: 1rem;
+}
+
+.alone {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}

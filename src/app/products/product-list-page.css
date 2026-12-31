@@ -1,0 +1,120 @@
+main {
+  position: relative;
+  padding-top: clamp(2rem, 7vw, 4.5rem);
+}
+
+h1 {
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 36ch;
+  margin-top: 1rem;
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+}
+
+/* Out of the flow, so the list doesn't jump while the next page loads. */
+.loading {
+  position: absolute;
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: 0.5rem;
+  padding: 0.5rem;
+  margin: 3rem 0 1.5rem;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 1.75rem;
+}
+
+.product {
+  position: relative;
+  padding: 1rem 1.25rem;
+  background: var(--panel-raised);
+  border-radius: 1.25rem;
+}
+
+.product:hover {
+  background: #fff;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+h2 a {
+  text-decoration: none;
+}
+
+/* The whole card opens the product. The shop link lies above it. */
+h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+}
+
+h2 a:focus-visible {
+  outline: none;
+}
+
+h2 a:focus-visible::after {
+  outline: 3px solid var(--ink);
+}
+
+.store {
+  display: grid;
+  grid-template-areas:
+    'retailer price'
+    'when badge';
+  grid-template-columns: 1fr auto;
+  row-gap: 0.375rem;
+  align-items: center;
+  justify-items: end;
+  margin-top: 0.25rem;
+}
+
+.retailer {
+  grid-area: retailer;
+  justify-self: start;
+}
+
+a.retailer {
+  position: relative;
+  z-index: 1;
+  padding: 0.375rem 0.75rem 0.375rem 0;
+  text-underline-offset: 0.2em;
+}
+
+.note {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.position {
+  color: var(--ink-soft);
+}
+
+.failure {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-top: 3rem;
+}

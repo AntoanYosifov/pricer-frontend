@@ -9,6 +9,7 @@ import { StorePriceText } from './store-price-text';
 @Component({
   imports: [RouterLink, StorePriceText],
   selector: 'app-product-list-page',
+  styleUrl: './product-list-page.css',
   templateUrl: './product-list-page.html',
 })
 export class ProductListPage {

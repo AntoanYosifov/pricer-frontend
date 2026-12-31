@@ -1,1 +1,97 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --ink: #000;
+  --ink-soft: #43484f;
+  --sky: #c3daee;
+  --sand: #ecd9a9;
+  --amber: #f6c364;
+  --amber-line: #d18f1c;
+  --panel: rgb(255 255 255 / 45%);
+  --panel-raised: rgb(255 255 255 / 60%);
+  --edge: rgb(255 255 255 / 85%);
+
+  color-scheme: light;
+  /* Geometric faces that ship with the reader's device: Apple, Windows, Android. */
+  font-family: 'Avenir Next', Avenir, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--sky);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* A fixed layer instead of background-attachment: fixed, which phones ignore. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 55% at 72% 0%, var(--sand), transparent),
+    radial-gradient(50% 60% at 30% 100%, #eee2c4, transparent),
+    radial-gradient(45% 60% at 45% 35%, #eef3f7, transparent), var(--sky);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  font-weight: 500;
+}
+
+p {
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.panel {
+  padding: 1.5rem;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 1.75rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--panel-raised);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+}
+
+.pill:hover {
+  background: #fff;
+}
+
+.pill-strong {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.pill-strong:hover {
+  background: #2b2e33;
+}
