@@ -93,6 +93,12 @@ describe('ProductListPage', () => {
     expect(await answerWith([{ ...butter([store]), unitType }])).toContain(shown);
   });
 
+  it('shows no second price for a unit the backend adds later', async () => {
+    const product = { ...butter([{ ...NORMAL_STORE, unitPrice: 7.64 }]), unitType: 'LENGTH' };
+
+    expect(await answerWith([product as unknown as Product])).not.toContain('7.64');
+  });
+
   it('links the name to the details of that product', async () => {
     await answerWith([butter([NORMAL_STORE]), { ...butter([]), slug: 'milk', name: 'Milch' }]);
 

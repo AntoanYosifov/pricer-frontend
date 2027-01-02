@@ -1,9 +1,10 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { badgeLabel } from './badge-label';
-import { StorePrice, UnitType } from './product';
+import { StorePrice } from './product';
 
-const UNITS: Record<UnitType, string> = {
+/** Nothing for a unit the backend adds later: a second price without a unit would only confuse. */
+const UNITS: Record<string, string | undefined> = {
   WEIGHT: 'per kg',
   VOLUME: 'per litre',
   PIECE: 'each',
@@ -18,7 +19,7 @@ const UNITS: Record<UnitType, string> = {
     @let latest = store();
     @if (latest.price !== null) {
       <span class="price">{{ latest.price | currency: 'EUR' }}</span>&ngsp;
-      @if (latest.unitPrice !== null) {
+      @if (latest.unitPrice !== null && UNITS[unitType()]) {
         <span class="unit">{{ latest.unitPrice | currency: 'EUR' }} {{ UNITS[unitType()] }}</span
         >&ngsp;
       }
@@ -36,7 +37,7 @@ const UNITS: Record<UnitType, string> = {
 })
 export class StorePriceText {
   readonly store = input.required<StorePrice>();
-  readonly unitType = input.required<UnitType>();
+  readonly unitType = input.required<string>();
   /** A date that already stands above the whole list, so this price doesn't repeat it. */
   readonly listDate = input<string | null>(null);
   protected readonly badgeLabel = badgeLabel;

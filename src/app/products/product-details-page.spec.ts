@@ -111,6 +111,10 @@ describe('ProductDetailsPage', () => {
     );
   });
 
+  it('shows the price per kg below the price', async () => {
+    expect(await answerWith([{ ...SPAR, unitPrice: 6 }])).toContain('€1.50 €6.00 per kg on 26 Dec');
+  });
+
   it('shows the history, newest first, with unavailable days and unknown promotions', async () => {
     await answerWith([SPAR]);
 

@@ -78,13 +78,16 @@ export function toLinePath(days: ChartDay[]): string {
   return path;
 }
 
-/** Up to five dates to read the chart by, the same distance apart, from the first day to the last. */
+/**
+ * The dates to read the chart by: the first and the last day, and in a longer history three between them. In a short
+ * one they would stand too close to each other.
+ */
 export function toDateMarks({ days, length }: ChartDays): DateMark[] {
   const first = days[0];
   if (first === undefined) return [];
-  const count = Math.min(5, length);
-  return Array.from({ length: count }, (_, index) => {
-    const day = count === 1 ? 0 : Math.round((index * (length - 1)) / (count - 1));
+  const steps = length < 9 ? 1 : 4;
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const day = Math.round((index * (length - 1)) / steps);
     return { day, date: addDays(first.observedOn, day) };
   });
 }
