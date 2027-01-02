@@ -215,6 +215,20 @@ describe('ProductDetailsPage', () => {
     http.expectOne('/api/products/milk');
   });
 
+  it('leads back to the results the reader came from', async () => {
+    await answerWith([]);
+    TestBed.inject(LastProductPage).search = 'milch';
+
+    const next = TestBed.createComponent(ProductDetailsPage);
+    next.componentRef.setInput('slug', 'milk');
+    next.detectChanges();
+
+    const back = (next.nativeElement as HTMLElement).querySelector('a');
+    expect(back?.textContent).toBe('Back to the results');
+    expect(back?.getAttribute('href')).toBe('/?search=milch');
+    http.expectOne('/api/products/milk');
+  });
+
   it('leaves out what a store does not have', async () => {
     const text = await answerWith([
       {

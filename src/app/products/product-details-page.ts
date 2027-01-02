@@ -30,8 +30,10 @@ export class ProductDetailsPage {
         }))
       : [],
   );
-  /** Leads back to the page of the list the reader came from. */
-  protected readonly listPage = toQueryParams(inject(LastProductPage).value?.page);
+  private readonly lastPage = inject(LastProductPage);
+  /** Leads back to the list the reader came from. */
+  protected readonly cameFromSearch = this.lastPage.search !== '';
+  protected readonly listPage = toQueryParams(this.lastPage);
 
   constructor() {
     const title = inject(Title);
@@ -41,6 +43,10 @@ export class ProductDetailsPage {
   }
 }
 
-function toQueryParams(pageFromZero = 0): { page?: number } {
-  return pageFromZero > 0 ? { page: pageFromZero + 1 } : {};
+function toQueryParams({ value, search }: LastProductPage): { page?: number; search?: string } {
+  const pageFromZero = value?.page ?? 0;
+  return {
+    ...(pageFromZero > 0 ? { page: pageFromZero + 1 } : {}),
+    ...(search === '' ? {} : { search }),
+  };
 }

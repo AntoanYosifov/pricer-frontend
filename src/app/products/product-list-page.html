@@ -1,6 +1,19 @@
 <main>
-  <h1>Is now a good time to buy?</h1>
-  <p class="lead">Supermarket prices, compared with what the same product cost before.</p>
+  @if (search() === '') {
+    <h1>Is now a good time to buy?</h1>
+    <p class="lead">
+      We check everyday products at SPAR in Austria every day and tell you when a price is unusually
+      good.
+    </p>
+  } @else {
+    <h1 class="results">Results for “{{ search() }}”</h1>
+    @if (shownPage(); as current) {
+      @let found = current.totalProducts;
+      <p class="lead" role="status">
+        {{ found === 1 ? '1 product' : found + ' products' }}
+      </p>
+    }
+  }
 
   @if (productPage.isLoading()) {
     <p class="loading" role="status">Loading prices…</p>
@@ -29,24 +42,28 @@
       } @empty {
         <li class="product">
           @if (current.totalProducts > 0) {
-            This page doesn't exist. <a routerLink="/">Go to the first page</a>
+            This page doesn't exist.
+            <a routerLink="/" [queryParams]="{ search: search() || null }">Go to the first page</a>
+          } @else if (search() !== '') {
+            No product has this name. Product names are in German, such as Milch or Käse.
+            <a routerLink="/">Show all products</a>
           } @else {
             No products yet
           }
         </li>
       }
     </ul>
-    @if (current.products.length > 0) {
+    @if (current.products.length > 0 && current.totalPages > 1) {
       <nav aria-label="Pages">
         @let pageNumber = current.page + 1;
         @if (pageNumber > 1) {
-          <a class="pill" routerLink="/" [queryParams]="{ page: pageNumber - 1 }">Previous</a>
+          <a class="pill" routerLink="/" [queryParams]="pageLink(pageNumber - 1)">Previous</a>
         }
         <span class="position">
           Page {{ pageNumber }} of {{ current.totalPages }} ({{ current.totalProducts }} products)
         </span>
         @if (pageNumber < current.totalPages) {
-          <a class="pill" routerLink="/" [queryParams]="{ page: pageNumber + 1 }">Next</a>
+          <a class="pill" routerLink="/" [queryParams]="pageLink(pageNumber + 1)">Next</a>
         }
       </nav>
     }

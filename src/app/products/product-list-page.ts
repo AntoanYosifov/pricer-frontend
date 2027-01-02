@@ -16,30 +16,46 @@ export class ProductListPage {
   /** The router fills this from ?page= in the address. */
   readonly page = input(1, { transform: toPageNumber });
 
-  protected readonly productPage = injectProductPage(this.page);
+  /** The router fills this from ?search= in the address. */
+  readonly search = input('', { transform: toSearch });
+
+  protected readonly productPage = injectProductPage(this.page, this.search);
   private readonly lastPage = inject(LastProductPage);
   /** Keeps the old list while the next one loads, so keyboard focus and the scroll position survive. */
   protected readonly shownPage = linkedSignal<
-    { loaded: ProductPage | undefined; isLoading: boolean; pageNumber: number },
+    { loaded: ProductPage | undefined; isLoading: boolean; pageNumber: number; search: string },
     ProductPage | undefined
   >({
     source: () => ({
       loaded: this.productPage.hasValue() ? this.productPage.value() : undefined,
       isLoading: this.productPage.isLoading(),
       pageNumber: this.page(),
+      search: this.search(),
     }),
-    computation: ({ loaded, isLoading, pageNumber }, previous) =>
-      loaded ?? (isLoading ? (previous?.value ?? this.remembered(pageNumber)) : undefined),
+    computation: ({ loaded, isLoading, pageNumber, search }, previous) =>
+      loaded ?? (isLoading ? (previous?.value ?? this.remembered(pageNumber, search)) : undefined),
   });
 
   constructor() {
     effect(() => {
-      if (this.productPage.hasValue()) this.lastPage.value = this.productPage.value();
+      if (!this.productPage.hasValue()) return;
+      this.lastPage.value = this.productPage.value();
+      this.lastPage.search = this.search();
     });
   }
 
-  private remembered(pageNumber: number): ProductPage | undefined {
-    const last = this.lastPage.value;
-    return last?.page === pageNumber - 1 ? last : undefined;
+  /** Null leaves the search out of the address. */
+  protected pageLink(pageNumber: number): { page: number; search: string | null } {
+    return { page: pageNumber, search: this.search() || null };
   }
+
+  private remembered(pageNumber: number, search: string): ProductPage | undefined {
+    const last = this.lastPage.value;
+    return last?.page === pageNumber - 1 && this.lastPage.search === search ? last : undefined;
+  }
+}
+
+/** A search for nothing but spaces is no search. */
+function toSearch(text: string | undefined): string {
+  return text?.trim() ?? '';
 }

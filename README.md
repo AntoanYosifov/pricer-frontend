@@ -6,7 +6,7 @@
 
 The Angular frontend for [Pricer](https://github.com/AntoanYosifov/pricer-backend), which records the price of everyday groceries in Austrian supermarkets every day.
 
-**Status:** early. One plain list shows every product, 20 per page, with its latest price per store and a badge that compares the price with its own history. Each product has a page with its price history per store, as a chart and as a table, and below it how prices of that kind of food moved in Austria. Search comes next.
+**Status:** early. One list shows every product, with its latest price per store and a badge that compares the price with its own history. Each product has a page with its price history per store, as a chart and as a table, and below it how prices of that kind of food moved in Austria. The search in the header finds products by name.
 
 ## Run it locally
 

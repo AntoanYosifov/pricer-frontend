@@ -5,4 +5,6 @@ import { ProductPage } from './product';
 @Injectable({ providedIn: 'root' })
 export class LastProductPage {
   value: ProductPage | undefined;
+  /** What the reader searched for to get this list. Empty without a search. */
+  search = '';
 }

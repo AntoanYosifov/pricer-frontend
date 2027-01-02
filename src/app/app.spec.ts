@@ -21,7 +21,7 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl(url);
     fixture.detectChanges();
 
-    TestBed.inject(HttpTestingController).expectOne(`/api/products?page=${String(page)}`);
+    TestBed.inject(HttpTestingController).expectOne(`/api/products?page=${String(page)}&size=100`);
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toBe('Is now a good time to buy?');
   });
