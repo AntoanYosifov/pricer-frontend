@@ -21,6 +21,11 @@
   -webkit-text-size-adjust: 100%;
 }
 
+/* Keeps what gets the keyboard focus from hiding under the sticky header. */
+html {
+  scroll-padding-top: 5.5rem;
+}
+
 *,
 *::before,
 *::after {

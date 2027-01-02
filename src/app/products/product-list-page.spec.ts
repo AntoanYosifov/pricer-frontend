@@ -2,6 +2,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Badge, Product, ProductPage, StorePrice } from './product';
+import { LastProductPage } from './last-product-page';
 import { ProductListPage } from './product-list-page';
 
 const NORMAL_STORE: StorePrice = {
@@ -48,7 +49,7 @@ describe('ProductListPage', () => {
       totalPages: products.length > 0 ? 1 : 0,
       ...overrides,
     };
-    http.expectOne(`/api/products?page=${String(body.page)}`).flush(body);
+    http.expectOne(`/api/products?page=${String(body.page)}&size=100`).flush(body);
     await fixture.whenStable();
     return shownText();
   }
@@ -157,7 +158,7 @@ describe('ProductListPage', () => {
 
   it('shows an error and loads again on request', async () => {
     http
-      .expectOne('/api/products?page=0')
+      .expectOne('/api/products?page=0&size=100')
       .flush('down', { status: 502, statusText: 'Bad Gateway' });
     await fixture.whenStable();
     expect(page.querySelector('[role=alert]')?.textContent).toContain('could not be loaded');
@@ -170,6 +171,108 @@ describe('ProductListPage', () => {
     expect(await answerWith([butter([NORMAL_STORE])])).toContain('Butter');
   });
 
+  describe('with a search', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('search', ' milch ');
+      fixture.detectChanges();
+    });
+
+    async function answerSearchWith(products: Product[], totalPages = 1): Promise<string> {
+      http.expectOne('/api/products?page=0&size=100&search=milch').flush({
+        products,
+        page: 0,
+        size: 100,
+        totalProducts: products.length,
+        totalPages,
+      });
+      await fixture.whenStable();
+      return shownText();
+    }
+
+    it('asks the backend and says what was found', async () => {
+      const text = await answerSearchWith([{ ...butter([]), name: 'Vollmilch' }]);
+
+      expect(page.querySelector('h1')?.textContent).toBe('Results for “milch”');
+      expect(text).toContain('1 product ');
+      expect(text).toContain('Vollmilch');
+    });
+
+    it('claims no count before the answer is there', async () => {
+      await answerSearchWith([butter([]), { ...butter([]), slug: 'milk' }]);
+      fixture.componentRef.setInput('search', 'käse');
+      fixture.detectChanges();
+
+      expect(page.querySelector('[role=status]')?.textContent).toBe('Searching…');
+      expect(shownText()).not.toContain('2 products');
+      expect(TestBed.inject(LastProductPage).search).toBe('käse');
+
+      http
+        .expectOne((request) => request.params.get('search') === 'käse')
+        .flush({ products: [butter([])], page: 0, size: 100, totalProducts: 1, totalPages: 1 });
+      await fixture.whenStable();
+      expect(page.querySelector('[role=status]')?.textContent.trim()).toBe('1 product');
+    });
+
+    it('keeps the search on the way back from a later page', async () => {
+      fixture.componentRef.setInput('page', '2');
+      fixture.detectChanges();
+      const second = { page: 1, size: 100, totalProducts: 101, totalPages: 2 };
+      http
+        .expectOne('/api/products?page=1&size=100&search=milch')
+        .flush({ ...second, products: [butter([])] });
+      await fixture.whenStable();
+      expect(pageLinks()).toEqual([['Previous', '/?page=1&search=milch']]);
+
+      fixture.componentRef.setInput('page', '3');
+      fixture.detectChanges();
+      http
+        .expectOne('/api/products?page=2&size=100&search=milch')
+        .flush({ ...second, page: 2, products: [] });
+      await fixture.whenStable();
+      expect(page.querySelector('li a')?.getAttribute('href')).toBe('/?search=milch');
+    });
+
+    it('offers all products when nothing was found', async () => {
+      const text = await answerSearchWith([]);
+
+      expect(text).toContain('0 products');
+      expect(text).toContain('Nothing found');
+      expect(page.querySelector('li a')?.getAttribute('href')).toBe('/');
+    });
+
+    it('keeps the search on the way to the next page', async () => {
+      await answerSearchWith([butter([])], 2);
+
+      expect(pageLinks()).toEqual([['Next', '/?page=2&search=milch']]);
+    });
+
+    it('does not show its results as the full list when the reader comes back', async () => {
+      await answerSearchWith([butter([])]);
+
+      comeBackTo('1');
+
+      expect(shownText()).not.toContain('Butter');
+      const open = http
+        .match('/api/products?page=0&size=100')
+        .filter((request) => !request.cancelled);
+      expect(open).toHaveLength(1);
+      open[0]?.flush({ products: [], page: 0, size: 100, totalProducts: 0, totalPages: 0 });
+    });
+  });
+
+  it('treats an address with two searches as one without', async () => {
+    fixture.componentRef.setInput('search', ['milch', 'butter']);
+    fixture.detectChanges();
+
+    expect(await answerWith([butter([])])).toContain('Is now a good time to buy?');
+  });
+
+  it('needs no page links when everything fits on one page', async () => {
+    await answerWith([butter([])]);
+
+    expect(page.querySelector('nav')).toBeNull();
+  });
+
   it('links to the next page from the first one', async () => {
     const text = await answerWith([butter([])], { totalProducts: 50, totalPages: 3 });
 
@@ -178,7 +281,7 @@ describe('ProductListPage', () => {
   });
 
   it('drops the answer for a page the reader has already left', async () => {
-    const firstPage = http.expectOne('/api/products?page=0');
+    const firstPage = http.expectOne('/api/products?page=0&size=100');
 
     fixture.componentRef.setInput('page', '2');
     fixture.detectChanges();
@@ -295,7 +398,7 @@ describe('ProductListPage', () => {
     comeBackTo('1');
 
     http
-      .expectOne('/api/products?page=0')
+      .expectOne('/api/products?page=0&size=100')
       .flush('down', { status: 502, statusText: 'Bad Gateway' });
     await fixture.whenStable();
 
@@ -309,7 +412,7 @@ describe('ProductListPage', () => {
     fixture.detectChanges();
 
     http
-      .expectOne('/api/products?page=1')
+      .expectOne('/api/products?page=1&size=100')
       .flush('down', { status: 502, statusText: 'Bad Gateway' });
     await fixture.whenStable();
 
@@ -321,7 +424,7 @@ describe('ProductListPage', () => {
     'shows the error state when the answer is %j and not a page',
     async (body) => {
       vi.spyOn(console, 'error').mockReturnValue();
-      http.expectOne('/api/products?page=0').flush(body);
+      http.expectOne('/api/products?page=0&size=100').flush(body);
       await fixture.whenStable();
 
       expect(shownText()).toContain('could not be loaded');
@@ -331,7 +434,7 @@ describe('ProductListPage', () => {
   it('shows the error state when a field inside a product was renamed', async () => {
     const logged = vi.spyOn(console, 'error').mockReturnValue();
     const { stores, ...rest } = butter([NORMAL_STORE]);
-    http.expectOne('/api/products?page=0').flush({
+    http.expectOne('/api/products?page=0&size=100').flush({
       products: [{ ...rest, shops: stores }],
       page: 0,
       size: 20,

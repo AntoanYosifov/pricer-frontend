@@ -1,14 +1,44 @@
 :host {
   display: block;
   max-width: 75rem;
-  padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 3rem;
+  padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem;
   margin: 0 auto;
+}
+
+header {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 2;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem;
+  margin-top: 0.75rem;
+  background: rgb(240 245 249 / 88%);
+  border: 1px solid var(--edge);
+  border-radius: 1.75rem;
+  backdrop-filter: blur(16px);
 }
 
 .brand {
   display: inline-flex;
+  flex: none;
   gap: 0.75rem;
   align-items: center;
+  padding-right: 0.5rem;
   font-size: 1.25rem;
   text-decoration: none;
+  border-radius: 1.25rem;
+}
+
+/* On a phone the search needs the room. The link keeps its name for screen readers. */
+@media (width < 30rem) {
+  .brand {
+    padding-right: 0;
+  }
+
+  .name {
+    display: none;
+  }
 }

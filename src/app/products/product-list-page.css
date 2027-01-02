@@ -11,8 +11,14 @@ h1 {
   text-wrap: balance;
 }
 
+/* What someone searched for can be one long word. */
+.results {
+  font-size: clamp(2rem, 5vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
 .lead {
-  max-width: 36ch;
+  max-width: 44ch;
   margin-top: 1rem;
   font-size: 1.125rem;
   color: var(--ink-soft);
