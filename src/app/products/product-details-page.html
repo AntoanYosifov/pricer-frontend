@@ -13,7 +13,7 @@
           <h2>{{ store.retailerName }}</h2>
           &ngsp;
           <p class="latest">
-            <app-store-price [store]="store" />
+            <app-store-price [store]="store" [unitType]="product.value().unitType" />
             @if (store.badge.usualPrice !== null) {
               &ngsp;<span class="usual">
                 Usual price: {{ store.badge.usualPrice | currency: 'EUR' }}

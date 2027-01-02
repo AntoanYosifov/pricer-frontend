@@ -14,6 +14,7 @@ const SPAR: StoreDetails = {
   retailerName: 'SPAR',
   url: 'https://shop.example/butter',
   price: 1.5,
+  unitPrice: null,
   observedOn: '2026-12-26',
   badge: { type: 'GOOD_PRICE', usualPrice: 1.9, percentBelowUsual: 21.1 },
   history: [
@@ -143,6 +144,7 @@ describe('ProductDetailsPage', () => {
       retailerName: 'BILLA',
       url: 'https://billa.example/butter',
       price: 1.79,
+      unitPrice: null,
       observedOn: '2026-12-24',
       badge: { type: 'HIGHER_THAN_USUAL', usualPrice: 1.45, percentBelowUsual: -23.4 },
       history: [{ observedOn: '2026-12-24', price: 1.79, onPromotion: false }],

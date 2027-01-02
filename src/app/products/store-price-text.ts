@@ -1,7 +1,13 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { badgeLabel } from './badge-label';
-import { StorePrice } from './product';
+import { StorePrice, UnitType } from './product';
+
+const UNITS: Record<UnitType, string> = {
+  WEIGHT: 'per kg',
+  VOLUME: 'per litre',
+  PIECE: 'each',
+};
 
 /** The latest price of one store and what we make of it. The page around it places the parts: price, when, badge. */
 @Component({
@@ -12,6 +18,10 @@ import { StorePrice } from './product';
     @let latest = store();
     @if (latest.price !== null) {
       <span class="price">{{ latest.price | currency: 'EUR' }}</span>&ngsp;
+      @if (latest.unitPrice !== null) {
+        <span class="unit">{{ latest.unitPrice | currency: 'EUR' }} {{ UNITS[unitType()] }}</span
+        >&ngsp;
+      }
       @if (latest.observedOn !== listDate()) {
         <span class="when">on {{ latest.observedOn | date: 'd MMM y' }}</span
         >&ngsp;
@@ -26,7 +36,9 @@ import { StorePrice } from './product';
 })
 export class StorePriceText {
   readonly store = input.required<StorePrice>();
+  readonly unitType = input.required<UnitType>();
   /** A date that already stands above the whole list, so this price doesn't repeat it. */
   readonly listDate = input<string | null>(null);
   protected readonly badgeLabel = badgeLabel;
+  protected readonly UNITS = UNITS;
 }

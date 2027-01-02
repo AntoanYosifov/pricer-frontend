@@ -19,6 +19,7 @@ import { StorePriceText } from './store-price-text';
       <p class="store">
         <span class="retailer">{{ store.retailerName }}</span>&ngsp;<app-store-price
           [store]="store"
+          [unitType]="product().unitType"
           [listDate]="listDate()"
         />
       </p>

@@ -18,6 +18,7 @@ function product(slug: string, category: string, ...badges: BadgeType[]): Produc
       retailerName: 'SPAR',
       url: null,
       price: 1,
+      unitPrice: null,
       observedOn: '2026-12-26',
       badge: { type, usualPrice: null, percentBelowUsual: null },
     })),
