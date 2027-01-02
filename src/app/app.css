@@ -10,7 +10,8 @@ header {
   top: 0.5rem;
   z-index: 2;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
   align-items: center;
   justify-content: space-between;
   padding: 0.5rem;
@@ -19,6 +20,16 @@ header {
   border: 1px solid var(--edge);
   border-radius: 1.75rem;
   backdrop-filter: blur(16px);
+}
+
+/* A row of its own below the logo and the search. */
+app-product-group-nav {
+  flex: 1 0 100%;
+}
+
+/* Next to the logo even when the window is narrow. */
+app-product-search {
+  flex-basis: 0;
 }
 
 .brand {

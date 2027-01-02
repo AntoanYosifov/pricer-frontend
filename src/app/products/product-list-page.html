@@ -1,59 +1,86 @@
 <main>
-  @if (search() === '') {
-    <h1>Is now a good time to buy?</h1>
-    <p class="lead">
-      We track the prices of everyday products at SPAR in Austria and tell you when one is unusually
-      good.
-    </p>
+  @if (search() !== '') {
+    <h1 class="results">Results for “{{ search() }}”</h1>
+    <!-- One element whose text changes: a screen reader often skips a new one that arrives with its text. -->
+    <p class="lead" role="status">{{ searchStatus() }}</p>
+  } @else {
+    @if (shownGroup(); as group) {
+      <h1 class="results">{{ group.title }}</h1>
+    } @else {
+      <h1>Is now a good time to buy?</h1>
+      <p class="lead">
+        We track the prices of everyday products at SPAR in Austria and tell you when one is
+        unusually good.
+      </p>
+    }
     @if (productPage.isLoading()) {
       <p class="loading" role="status">Loading prices…</p>
-    }
-  } @else {
-    <h1 class="results">Results for “{{ search() }}”</h1>
-    <!-- While it loads, the list below is still the one before, so its count would be wrong here. -->
-    @if (productPage.isLoading()) {
-      <p class="lead" role="status">Searching…</p>
-    } @else if (shownPage(); as current) {
-      <p class="lead" role="status">
-        {{ current.totalProducts === 1 ? '1 product' : current.totalProducts + ' products' }}
-      </p>
     }
   }
 
   @if (shownPage(); as current) {
-    <ul class="products">
-      @for (product of current.products; track product.slug) {
-        <li class="product">
-          <h2>
-            <a [routerLink]="['/products', product.slug]">{{ product.name }}</a>
+    @let date = listDate();
+    @if (date !== null) {
+      <p class="updated">Prices from {{ date | date: 'd MMM y' }}</p>
+    }
+    @if (current.products.length === 0) {
+      <p class="panel message">
+        @if (current.totalProducts > 0) {
+          This page doesn't exist.
+          <a routerLink="/" [queryParams]="{ search: search() || null }">Go to the first page</a>
+        } @else if (search() !== '') {
+          Nothing found. Product names are in German, such as Milch or Käse.
+          <a routerLink="/">Show all products</a>
+        } @else {
+          No products yet
+        }
+      </p>
+    } @else {
+      @if (goodPrices(); as good) {
+        <section aria-labelledby="good-prices">
+          <h2 id="good-prices" [class.hidden-label]="shownGroup() !== undefined">
+            Good prices right now
           </h2>
-          @for (store of product.stores; track store.retailerCode) {
-            <p class="store">
-              @if (store.url) {
-                <a class="retailer" [href]="store.url">{{ store.retailerName }}</a>&ngsp;
-              } @else {
-                <span class="retailer">{{ store.retailerName }}</span>&ngsp;
+          @if (good.length > 0) {
+            <ul class="products">
+              @for (product of good; track product.slug) {
+                <li><app-product-card [product]="product" [listDate]="date" /></li>
               }
-              <app-store-price [store]="store" />
-            </p>
-          } @empty {
-            <p class="note">No store tracked yet</p>
-          }
-        </li>
-      } @empty {
-        <li class="product">
-          @if (current.totalProducts > 0) {
-            This page doesn't exist.
-            <a routerLink="/" [queryParams]="{ search: search() || null }">Go to the first page</a>
-          } @else if (search() !== '') {
-            Nothing found. Product names are in German, such as Milch or Käse.
-            <a routerLink="/">Show all products</a>
+            </ul>
           } @else {
-            No products yet
+            @let learning = stillLearning();
+            <p class="panel message">
+              No unusually good prices right now.
+              @if (learning > 0) {
+                For {{ learning }} of {{ current.products.length }} products we haven't collected
+                enough prices to judge yet.
+              }
+            </p>
           }
-        </li>
+        </section>
       }
-    </ul>
+      @for (section of sections(); track section.key) {
+        <section
+          [attr.aria-labelledby]="section.key"
+          [class.outdated]="search() !== '' && productPage.isLoading()"
+        >
+          <h2 [id]="section.key" [class.hidden-label]="section.isOnlyOne">
+            {{ section.title }} <span class="count">{{ section.products.length }}</span>
+          </h2>
+          <ul class="products">
+            @for (product of section.products; track product.slug) {
+              <li><app-product-card [product]="product" [listDate]="date" /></li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        @if (!goodPrices()) {
+          <p class="panel message">
+            No products in this group yet. <a routerLink="/">Show all products</a>
+          </p>
+        }
+      }
+    }
     @if (current.products.length > 0 && current.totalPages > 1) {
       <nav aria-label="Pages">
         @let pageNumber = current.page + 1;

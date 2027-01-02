@@ -11,12 +11,12 @@ import { StorePrice } from './product';
   template: `
     @let latest = store();
     @if (latest.price !== null) {
-      <span class="price">{{ latest.price | currency: 'EUR' }}</span>
-      &ngsp;<span class="when">on {{ latest.observedOn | date: 'd MMM y' }}</span> &ngsp;<span
-        class="badge"
-        [attr.data-type]="latest.badge.type"
-        >{{ badgeLabel(latest.badge) }}</span
-      >
+      <span class="price">{{ latest.price | currency: 'EUR' }}</span>&ngsp;
+      @if (latest.observedOn !== listDate()) {
+        <span class="when">on {{ latest.observedOn | date: 'd MMM y' }}</span
+        >&ngsp;
+      }
+      <span class="badge" [attr.data-type]="latest.badge.type">{{ badgeLabel(latest.badge) }}</span>
     } @else if (latest.observedOn !== null) {
       <span class="when">Unavailable on {{ latest.observedOn | date: 'd MMM y' }}</span>
     } @else {
@@ -26,5 +26,7 @@ import { StorePrice } from './product';
 })
 export class StorePriceText {
   readonly store = input.required<StorePrice>();
+  /** A date that already stands above the whole list, so this price doesn't repeat it. */
+  readonly listDate = input<string | null>(null);
   protected readonly badgeLabel = badgeLabel;
 }

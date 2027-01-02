@@ -11,7 +11,9 @@ export function badgeLabel(badge: Badge): string {
     case 'NORMAL':
       return 'Around its normal price';
     case 'HIGHER_THAN_USUAL':
-      return 'Higher than usual';
+      return badge.percentBelowUsual === null
+        ? 'Higher than usual'
+        : `${String(Math.round(-badge.percentBelowUsual))}% above usual`;
     case 'STILL_LEARNING':
       return 'Still learning this price';
     case 'NO_CURRENT_PRICE':

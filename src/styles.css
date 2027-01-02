@@ -23,7 +23,7 @@
 
 /* Keeps what gets the keyboard focus from hiding under the sticky header. */
 html {
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: 9rem;
 }
 
 *,
@@ -74,6 +74,15 @@ a {
   background: var(--panel);
   border: 1px solid var(--edge);
   border-radius: 1.75rem;
+}
+
+.hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .pill {

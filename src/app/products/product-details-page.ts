@@ -32,7 +32,10 @@ export class ProductDetailsPage {
   );
   private readonly lastPage = inject(LastProductPage);
   /** Leads back to the list the reader came from. */
-  protected readonly cameFromSearch = this.lastPage.search !== '';
+  protected readonly listName =
+    this.lastPage.search === ''
+      ? (this.lastPage.group?.title ?? 'All products')
+      : 'Back to the results';
   protected readonly listPage = toQueryParams(this.lastPage);
 
   constructor() {
@@ -43,10 +46,15 @@ export class ProductDetailsPage {
   }
 }
 
-function toQueryParams({ value, search }: LastProductPage): { page?: number; search?: string } {
+function toQueryParams({ value, search, group }: LastProductPage): {
+  page?: number;
+  search?: string;
+  group?: string;
+} {
   const pageFromZero = value?.page ?? 0;
   return {
     ...(pageFromZero > 0 ? { page: pageFromZero + 1 } : {}),
     ...(search === '' ? {} : { search }),
+    ...(group === undefined ? {} : { group: group.key }),
   };
 }

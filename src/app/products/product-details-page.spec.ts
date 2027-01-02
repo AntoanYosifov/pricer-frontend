@@ -153,7 +153,7 @@ describe('ProductDetailsPage', () => {
     const [spar, second] = [...page.querySelectorAll('section')].map(textOf);
     expect(spar).toContain('SPAR €1.50 on 26 Dec 2026 Good price, 21% below usual');
     expect(spar).toContain('Usual price: €1.90 See it at SPAR Price history at SPAR');
-    expect(second).toContain('BILLA €1.79 on 24 Dec 2026 Higher than usual Usual price: €1.45');
+    expect(second).toContain('BILLA €1.79 on 24 Dec 2026 23% above usual Usual price: €1.45');
     expect(second).toContain('See it at BILLA Price history at BILLA');
     const links = [...page.querySelectorAll('section a')].map((link) => link.getAttribute('href'));
     expect(links).toEqual(['https://shop.example/butter', 'https://billa.example/butter']);
@@ -212,6 +212,28 @@ describe('ProductDetailsPage', () => {
     next.detectChanges();
 
     expect((next.nativeElement as HTMLElement).querySelector('a')?.getAttribute('href')).toBe(href);
+    http.expectOne('/api/products/milk');
+  });
+
+  it('leads to all products when the reader came from no list', async () => {
+    await answerWith([]);
+
+    const back = page.querySelector('a');
+    expect(back?.textContent).toBe('All products');
+    expect(back?.getAttribute('href')).toBe('/');
+  });
+
+  it('leads back to the group the reader came from', async () => {
+    await answerWith([]);
+    TestBed.inject(LastProductPage).group = { key: 'dairy-eggs', title: 'Dairy and eggs' };
+
+    const next = TestBed.createComponent(ProductDetailsPage);
+    next.componentRef.setInput('slug', 'milk');
+    next.detectChanges();
+
+    const back = (next.nativeElement as HTMLElement).querySelector('a');
+    expect(back?.textContent).toBe('Dairy and eggs');
+    expect(back?.getAttribute('href')).toBe('/?group=dairy-eggs');
     http.expectOne('/api/products/milk');
   });
 
