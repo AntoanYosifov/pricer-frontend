@@ -136,13 +136,35 @@ input {
   outline-offset: 3px;
 }
 
-.ends {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-top: 0.5rem;
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
+/* One grid cell for all dates: each slides to its place, and the row is as high as the text. */
+.dates {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  justify-items: start;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ink-soft);
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 0.5rem;
+  background: var(--ink-soft);
+}
+
+.date {
+  position: relative;
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+/* Too narrow for five dates: the first, the middle and the last one stay. */
+@container (width < 30rem) {
+  .spare {
+    visibility: hidden;
+  }
 }
 
 .key {

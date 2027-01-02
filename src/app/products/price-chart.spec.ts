@@ -88,11 +88,14 @@ describe('PriceChart', () => {
     expect(find('.usual').style.bottom).toBe('92%');
   });
 
-  it('shows the first and the last date', () => {
+  it('marks the first and the last date and the days between them', () => {
     draw(HISTORY);
 
-    expect([...find('.ends').children].map((end) => end.textContent)).toEqual([
+    expect([...find('.dates').querySelectorAll('.date')].map((date) => date.textContent)).toEqual([
       '1 Dec 2026',
+      '2 Dec',
+      '3 Dec',
+      '4 Dec',
       '5 Dec 2026',
     ]);
   });

@@ -68,9 +68,18 @@
   />
 </div>
 
-<div class="ends" aria-hidden="true">
-  <span>{{ days[0]?.observedOn | date: 'd MMM y' }}</span>
-  <span>{{ days.at(-1)?.observedOn | date: 'd MMM y' }}</span>
+<div class="dates" aria-hidden="true">
+  @for (mark of dateMarks(); track mark.day) {
+    @let place = ((mark.day + 0.5) / length) * 100;
+    <span class="tick" [style.left.%]="place"></span>
+    <span
+      class="date"
+      [class.spare]="$count === 5 && $odd"
+      [style.left.%]="place"
+      [style.translate]="-place + '%'"
+      >{{ mark.date | date: ($first || $last ? 'd MMM y' : 'd MMM') }}</span
+    >
+  }
 </div>
 <ul class="key">
   <li>

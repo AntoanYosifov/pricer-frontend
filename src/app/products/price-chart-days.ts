@@ -21,6 +21,12 @@ export interface ChartDays {
   lowest: ChartDay | null;
 }
 
+export interface DateMark {
+  /** Counts from the first day of the chart, like ChartDay.day. */
+  day: number;
+  date: string;
+}
+
 const ONE_DAY = 24 * 60 * 60 * 1000;
 /** A little room above the highest price, so its line isn't cut off. */
 const HIGHEST_PRICE_AT = 0.92;
@@ -72,6 +78,17 @@ export function toLinePath(days: ChartDay[]): string {
   return path;
 }
 
+/** Up to five dates to read the chart by, the same distance apart, from the first day to the last. */
+export function toDateMarks({ days, length }: ChartDays): DateMark[] {
+  const first = days[0];
+  if (first === undefined) return [];
+  const count = Math.min(5, length);
+  return Array.from({ length: count }, (_, index) => {
+    const day = count === 1 ? 0 : Math.round((index * (length - 1)) / (count - 1));
+    return { day, date: addDays(first.observedOn, day) };
+  });
+}
+
 export function nearestDay(days: ChartDay[], day: number): ChartDay | undefined {
   return days.reduce<ChartDay | undefined>(
     (nearest, candidate) =>
@@ -80,6 +97,10 @@ export function nearestDay(days: ChartDay[], day: number): ChartDay | undefined 
         : nearest,
     undefined,
   );
+}
+
+function addDays(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * ONE_DAY).toISOString().slice(0, 10);
 }
 
 /** A date without a time is read as UTC, so every day has 24 hours here. */
