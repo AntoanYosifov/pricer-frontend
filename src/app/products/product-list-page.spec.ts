@@ -264,6 +264,68 @@ describe('ProductListPage', () => {
       expect(shownSections()).toEqual(['Products 1: Äpfel']);
     });
 
+    it.each([
+      ['a group', 'frozen', [apples]],
+      ['the front page', '', [apples]],
+      ['the front page after finding nothing', '', []],
+    ])(
+      'says nothing about all products on the way from a search to %s',
+      async (_, group, found) => {
+        fixture.componentRef.setInput('search', 'a');
+        fixture.detectChanges();
+        http
+          .expectOne((request) => request.params.get('search') === 'a')
+          .flush({
+            products: found,
+            page: 0,
+            size: 100,
+            totalProducts: found.length,
+            totalPages: found.length,
+          });
+        await fixture.whenStable();
+
+        fixture.componentRef.setInput('search', '');
+        show(group);
+
+        expect(page.querySelectorAll('section, .message')).toHaveLength(0);
+        expect(shownText()).toContain('Loading prices…');
+        const open = http
+          .match('/api/products?page=0&size=100')
+          .filter((request) => !request.cancelled);
+        open[0]?.flush({ products: [], page: 0, size: 100, totalProducts: 0, totalPages: 0 });
+      },
+    );
+
+    it('names the group or the search in the title of the tab', async () => {
+      await answerWith([apples]);
+      expect(document.title).toBe('Pricer');
+
+      show('drinks');
+      expect(document.title).toBe('Drinks | Pricer');
+
+      fixture.componentRef.setInput('search', 'milch');
+      fixture.detectChanges();
+      expect(document.title).toBe('“milch” | Pricer');
+      http.match(() => true);
+    });
+
+    it('leads from a page that does not exist back to the group', async () => {
+      fixture.componentRef.setInput('page', '9');
+      show('drinks');
+
+      await answerWith([], { page: 8, totalProducts: 50, totalPages: 1 });
+
+      expect(page.querySelector('.message a')?.getAttribute('href')).toBe('/?group=drinks');
+    });
+
+    it('ignores a newer day on which a product was unavailable', async () => {
+      const unavailable = { ...NORMAL_STORE, price: null, observedOn: '2026-12-27' };
+
+      expect(await answerWith([apples, butter([unavailable])])).toContain(
+        'Prices from 26 Dec 2026',
+      );
+    });
+
     it('keeps the group on the way to the next page', async () => {
       show('dairy-eggs');
       await answerWith([butter([NORMAL_STORE])], { totalProducts: 101, totalPages: 2 });

@@ -9,15 +9,17 @@ import { GOOD_PRICES, PRODUCT_GROUPS } from './product-groups';
   styleUrl: './product-group-nav.css',
   template: `
     <nav aria-label="Product groups">
-      <ul>
+      <ul #row>
         @for (link of links; track link.title) {
           <li>
             <a
+              #item
               routerLink="/"
               [queryParams]="link.queryParams"
               routerLinkActive="active"
               [routerLinkActiveOptions]="exactly"
               ariaCurrentWhenActive="page"
+              (isActiveChange)="$event && show(item, row)"
               >{{ link.title }}</a
             >
           </li>
@@ -38,4 +40,9 @@ export class ProductGroupNav {
     matrixParams: 'ignored',
     fragment: 'ignored',
   };
+
+  /** Only the row scrolls. The one before stays partly visible, so it is clear that the row goes on to the left too. */
+  protected show(item: HTMLElement, row: HTMLElement): void {
+    row.scrollLeft = item.offsetLeft - row.offsetLeft - 48;
+  }
 }

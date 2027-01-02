@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { LastProductPage } from './last-product-page';
 import { toPageNumber } from './page-number';
@@ -33,7 +34,10 @@ export class ProductListPage {
 
   protected readonly productPage = injectProductPage(this.page, this.search);
   private readonly lastPage = inject(LastProductPage);
-  /** Keeps the old list while the next one loads, so keyboard focus and the scroll position survive. */
+  /**
+   * Keeps the old list while the next one loads, so keyboard focus and the scroll position survive. Results of a
+   * search are not kept once the reader leaves it: taken for the whole catalogue, they would say false things.
+   */
   protected readonly shownPage = linkedSignal<
     { loaded: ProductPage | undefined; isLoading: boolean; pageNumber: number; search: string },
     ProductPage | undefined
@@ -44,8 +48,14 @@ export class ProductListPage {
       pageNumber: this.page(),
       search: this.search(),
     }),
-    computation: ({ loaded, isLoading, pageNumber, search }, previous) =>
-      loaded ?? (isLoading ? (previous?.value ?? this.remembered(pageNumber, search)) : undefined),
+    computation: ({ loaded, isLoading, pageNumber, search }, previous) => {
+      if (loaded !== undefined || !isLoading) return loaded;
+      const old = previous?.value;
+      const isSameSearch = previous?.source.search === search;
+      const canStandIn =
+        isSameSearch || (search !== '' && old !== undefined && old.products.length > 0);
+      return (canStandIn ? old : undefined) ?? this.remembered(pageNumber, search);
+    },
   });
 
   /** While a search loads, the list is still the one before, so its count would be wrong. */
@@ -60,10 +70,11 @@ export class ProductListPage {
     this.search() === '' ? findGroup(this.group()) : undefined,
   );
   private readonly products = computed(() => this.shownPage()?.products ?? []);
-  /** The newest day in the list, or null when no product has a price. */
+  /** The newest day with a price, or null when no product has one. */
   protected readonly listDate = computed(() =>
     this.products()
-      .flatMap((product) => product.stores.map((store) => store.observedOn))
+      .flatMap((product) => product.stores)
+      .flatMap((store) => (store.price === null ? [] : [store.observedOn]))
       .reduce((newest, day) => ((day ?? '') > (newest ?? '') ? day : newest), null),
   );
   /** Undefined where the good prices have no place: in a search and in the other groups. */
@@ -85,6 +96,11 @@ export class ProductListPage {
   });
 
   constructor() {
+    const title = inject(Title);
+    effect(() => {
+      const shown = this.search() === '' ? this.shownGroup()?.title : `“${this.search()}”`;
+      title.setTitle(shown === undefined ? 'Pricer' : `${shown} | Pricer`);
+    });
     effect(() => {
       const loaded = this.productPage.hasValue() ? this.productPage.value() : undefined;
       // A search counts as soon as it is made: its results may still be on the way when the reader opens a product.

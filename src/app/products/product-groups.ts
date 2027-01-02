@@ -40,12 +40,17 @@ const AISLES: (ProductGroup & { categories: string[] })[] = [
   {
     key: 'frozen',
     title: 'Frozen',
-    categories: ['tiefkuehlgemuese', 'tiefkuehl-kartoffelprodukte'],
+    categories: ['tiefkuehlgemuese', 'tiefkuehl-kartoffelprodukte', 'eis'],
   },
   {
     key: 'drinks',
     title: 'Drinks',
-    categories: ['kaffee', 'mineralwasser', 'saft'],
+    categories: ['kaffee', 'mineralwasser', 'saft', 'limonade', 'energydrink'],
+  },
+  {
+    key: 'snacks',
+    title: 'Snacks',
+    categories: ['schokolade', 'kekse-und-waffeln', 'knabbergebaeck', 'dessert'],
   },
 ];
 
@@ -68,10 +73,20 @@ export function toSections(products: Product[]): ProductSection[] {
   })).filter((section) => section.products.length > 0);
 }
 
+/**
+ * What the backend calls a good price too. It calls a price the lowest one even when it is a single cent below the
+ * usual one: a true badge, but no reason to buy now.
+ */
+const CLEARLY_BELOW_PERCENT = 10;
+
 /** Products whose price is clearly below the usual one in at least one store. */
 export function withGoodPrice(products: Product[]): Product[] {
   return products.filter((product) =>
-    product.stores.some(({ badge }) => badge.type === 'GOOD_PRICE' || badge.type === 'LOWEST_SEEN'),
+    product.stores.some(
+      ({ badge }) =>
+        badge.type === 'GOOD_PRICE' ||
+        (badge.type === 'LOWEST_SEEN' && (badge.percentBelowUsual ?? 0) >= CLEARLY_BELOW_PERCENT),
+    ),
   );
 }
 

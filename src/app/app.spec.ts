@@ -26,6 +26,7 @@ describe('App', () => {
     expect(element.querySelector('h1')?.textContent).toBe('Is now a good time to buy?');
     expect(element.querySelector('header input[type=search]')).not.toBeNull();
     expect(element.querySelector('header a')?.getAttribute('aria-label')).toContain('Pricer');
+    expect(element.querySelector('header nav a[href="/?group=drinks"]')).not.toBeNull();
   });
 
   it('at /products/butter loads that product', async () => {

@@ -27,7 +27,9 @@
       <p class="panel message">
         @if (current.totalProducts > 0) {
           This page doesn't exist.
-          <a routerLink="/" [queryParams]="{ search: search() || null }">Go to the first page</a>
+          <a routerLink="/" [queryParams]="{ search: search() || null, group: shownGroup()?.key }"
+            >Go to the first page</a
+          >
         } @else if (search() !== '') {
           Nothing found. Product names are in German, such as Milch or Käse.
           <a routerLink="/">Show all products</a>

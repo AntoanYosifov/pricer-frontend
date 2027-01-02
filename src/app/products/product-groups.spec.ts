@@ -28,15 +28,20 @@ const slugs = (products: Product[]): string[] => products.map(({ slug }) => slug
 
 describe('product groups', () => {
   it.each([
-    ['obst', 'fruit-vegetables'],
-    ['eier', 'dairy-eggs'],
-    ['fisch', 'meat-fish'],
-    ['reis', 'bread-pasta'],
-    ['tiefkuehlgemuese', 'frozen'],
-    ['mineralwasser', 'drinks'],
-    ['a-category-added-later', 'pantry'],
-  ])('puts %s into %s', (category, key) => {
-    expect(toSections([product('one', category)]).map((section) => section.key)).toEqual([key]);
+    ['fruit-vegetables', ['obst', 'gemuese', 'kartoffeln']],
+    ['dairy-eggs', ['milch', 'butter', 'kaese', 'joghurt', 'topfen', 'sauerrahm', 'obers', 'eier']],
+    ['meat-fish', ['fleisch', 'gefluegel', 'wurst', 'fisch']],
+    ['bread-pasta', ['brot', 'teigwaren', 'reis', 'mehl']],
+    ['frozen', ['tiefkuehlgemuese', 'tiefkuehl-kartoffelprodukte', 'eis']],
+    ['drinks', ['kaffee', 'mineralwasser', 'saft', 'limonade', 'energydrink']],
+    ['snacks', ['schokolade', 'kekse-und-waffeln', 'knabbergebaeck', 'dessert']],
+    ['pantry', ['zucker', 'a-category-added-later']],
+  ])('puts into %s the categories %j', (key, categories) => {
+    const sections = toSections(categories.map((category) => product(category, category)));
+
+    expect(sections.map((section) => [section.key, slugs(section.products)])).toEqual([
+      [key, categories],
+    ]);
   });
 
   it('lists the groups in the order of the navigation, and none without products', () => {
@@ -62,11 +67,19 @@ describe('product groups', () => {
     expect(findGroup('no-such-group')).toBeUndefined();
   });
 
-  it('counts a price as good when it is good in one store', () => {
+  it('counts a price as good when it is clearly below the usual one in one store', () => {
+    const lowest = (slug: string, percentBelowUsual: number | null): Product => {
+      const { stores, ...rest } = product(slug, 'obst', 'NORMAL', 'LOWEST_SEEN');
+      return {
+        ...rest,
+        stores: stores.map((store) => ({ ...store, badge: { ...store.badge, percentBelowUsual } })),
+      };
+    };
     const products = [
       product('good', 'obst', 'GOOD_PRICE'),
-      product('lowest', 'obst', 'NORMAL', 'LOWEST_SEEN'),
-      product('normal', 'obst', 'NORMAL'),
+      lowest('lowest', 10),
+      lowest('a-cent-below', 0.4),
+      lowest('unknown', null),
       product('higher', 'obst', 'HIGHER_THAN_USUAL'),
       product('no-store', 'obst'),
     ];
