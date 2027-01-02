@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ListAddress, toHistoryState } from './list-address';
 import { Product } from './product';
 import { StorePriceText } from './store-price-text';
 
@@ -10,7 +11,9 @@ import { StorePriceText } from './store-price-text';
   styleUrl: './product-card.css',
   template: `
     <h3>
-      <a [routerLink]="['/products', product().slug]">{{ product().name }}</a>
+      <a [routerLink]="['/products', product().slug]" [state]="historyState()">{{
+        product().name
+      }}</a>
     </h3>
     @for (store of product().stores; track store.retailerCode) {
       <p class="store">
@@ -28,4 +31,7 @@ export class ProductCard {
   readonly product = input.required<Product>();
   /** The date the list gives for all its prices. Only a price from another day shows its own. */
   readonly listDate = input.required<string | null>();
+  /** Where the product page leads back to. */
+  readonly listAddress = input.required<ListAddress>();
+  protected readonly historyState = computed(() => toHistoryState(this.listAddress()));
 }

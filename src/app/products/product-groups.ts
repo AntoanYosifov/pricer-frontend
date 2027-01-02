@@ -74,7 +74,7 @@ export function toSections(products: Product[]): ProductSection[] {
 }
 
 /**
- * What the backend calls a good price too. It calls a price the lowest one even when it is a single cent below the
+ * What the backend calls a good price too (its setting pricer.badge.band-percent). It calls a price the lowest one even when it is a single cent below the
  * usual one: a true badge, but no reason to buy now.
  */
 const CLEARLY_BELOW_PERCENT = 10;

@@ -46,7 +46,13 @@
           @if (good.length > 0) {
             <ul class="products">
               @for (product of good; track product.slug) {
-                <li><app-product-card [product]="product" [listDate]="date" /></li>
+                <li>
+                  <app-product-card
+                    [product]="product"
+                    [listDate]="date"
+                    [listAddress]="listAddress()"
+                  />
+                </li>
               }
             </ul>
           } @else {
@@ -62,16 +68,19 @@
         </section>
       }
       @for (section of sections(); track section.key) {
-        <section
-          [attr.aria-labelledby]="section.key"
-          [class.outdated]="search() !== '' && productPage.isLoading()"
-        >
+        <section [attr.aria-labelledby]="section.key" [class.outdated]="isOutdated()">
           <h2 [id]="section.key" [class.hidden-label]="section.isOnlyOne">
             {{ section.title }} <span class="count">{{ section.products.length }}</span>
           </h2>
           <ul class="products">
             @for (product of section.products; track product.slug) {
-              <li><app-product-card [product]="product" [listDate]="date" /></li>
+              <li>
+                <app-product-card
+                  [product]="product"
+                  [listDate]="date"
+                  [listAddress]="listAddress()"
+                />
+              </li>
             }
           </ul>
         </section>
@@ -83,7 +92,7 @@
         }
       }
     }
-    @if (current.products.length > 0 && current.totalPages > 1) {
+    @if (current.products.length > 0 && current.totalPages > 1 && !isOutdated()) {
       <nav aria-label="Pages">
         @let pageNumber = current.page + 1;
         @if (pageNumber > 1) {

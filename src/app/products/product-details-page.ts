@@ -1,13 +1,14 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, Location } from '@angular/common';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { LastProductPage } from './last-product-page';
+import { fromHistoryState } from './list-address';
 import { NationalTrendPanel } from './national-trend-panel';
 import { PriceChart } from './price-chart';
 import { toChartDays } from './price-chart-days';
 import { toPricePeriods } from './price-periods';
 import { injectProductDetails } from './product-api';
+import { findGroup } from './product-groups';
 import { StorePriceText } from './store-price-text';
 
 @Component({
@@ -30,13 +31,12 @@ export class ProductDetailsPage {
         }))
       : [],
   );
-  private readonly lastPage = inject(LastProductPage);
-  /** Leads back to the list the reader came from. */
+  /** The list the reader came from. */
+  protected readonly listPage = fromHistoryState(inject(Location).getState());
   protected readonly listName =
-    this.lastPage.search === ''
-      ? (this.lastPage.group?.title ?? 'All products')
+    this.listPage.search === undefined
+      ? (findGroup(this.listPage.group ?? '')?.title ?? 'All products')
       : 'Back to the results';
-  protected readonly listPage = toQueryParams(this.lastPage);
 
   constructor() {
     const title = inject(Title);
@@ -44,17 +44,4 @@ export class ProductDetailsPage {
       title.setTitle(this.product.hasValue() ? `${this.product.value().name} | Pricer` : 'Pricer');
     });
   }
-}
-
-function toQueryParams({ value, search, group }: LastProductPage): {
-  page?: number;
-  search?: string;
-  group?: string;
-} {
-  const pageFromZero = value?.page ?? 0;
-  return {
-    ...(pageFromZero > 0 ? { page: pageFromZero + 1 } : {}),
-    ...(search === '' ? {} : { search }),
-    ...(group === undefined ? {} : { group: group.key }),
-  };
 }

@@ -41,6 +41,42 @@ describe('App', () => {
     TestBed.inject(HttpTestingController).expectOne('/api/products/butter');
   });
 
+  it('leads from a product back to its own list, also after another search', async () => {
+    TestBed.configureTestingModule({
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(App);
+    const element = fixture.nativeElement as HTMLElement;
+    const http = TestBed.inject(HttpTestingController);
+    const router = TestBed.inject(Router);
+    router.setUpLocationChangeListener();
+    const backLink = () => element.querySelector('main a')?.getAttribute('href');
+
+    await router.navigateByUrl('/?group=dairy-eggs');
+    fixture.detectChanges();
+    const butter = { slug: 'butter', name: 'Butter', category: 'butter', unitType: 'WEIGHT' };
+    http.expectOne('/api/products?page=0&size=100').flush({
+      products: [{ ...butter, stores: [] }],
+      page: 0,
+      size: 100,
+      totalProducts: 1,
+      totalPages: 1,
+    });
+    await fixture.whenStable();
+    element.querySelector<HTMLElement>('h3 a')?.click();
+    await vi.waitFor(() => {
+      expect(backLink()).toBe('/?group=dairy-eggs');
+    });
+
+    await router.navigateByUrl('/?search=reis');
+    TestBed.inject(Location).back();
+
+    await vi.waitFor(() => {
+      expect(router.url).toBe('/products/butter');
+      expect(backLink()).toBe('/?group=dairy-eggs');
+    });
+  });
+
   /** Started for real: the test setup above never starts the router's scrolling. */
   it('restores the scroll position on Back', async () => {
     document.body.append(document.createElement('app-root'));

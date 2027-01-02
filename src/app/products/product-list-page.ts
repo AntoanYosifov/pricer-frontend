@@ -3,6 +3,7 @@ import { Component, computed, effect, inject, input, linkedSignal } from '@angul
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { LastProductPage } from './last-product-page';
+import { ListAddress } from './list-address';
 import { toPageNumber } from './page-number';
 import { ProductPage } from './product';
 import { injectProductPage } from './product-api';
@@ -38,9 +39,9 @@ export class ProductListPage {
    * Keeps the old list while the next one loads, so keyboard focus and the scroll position survive. Results of a
    * search are not kept once the reader leaves it: taken for the whole catalogue, they would say false things.
    */
-  protected readonly shownPage = linkedSignal<
+  private readonly shownList = linkedSignal<
     { loaded: ProductPage | undefined; isLoading: boolean; pageNumber: number; search: string },
-    ProductPage | undefined
+    { page: ProductPage; search: string } | undefined
   >({
     source: () => ({
       loaded: this.productPage.hasValue() ? this.productPage.value() : undefined,
@@ -49,13 +50,20 @@ export class ProductListPage {
       search: this.search(),
     }),
     computation: ({ loaded, isLoading, pageNumber, search }, previous) => {
-      if (loaded !== undefined || !isLoading) return loaded;
+      if (loaded !== undefined) return { page: loaded, search };
+      if (!isLoading) return undefined;
       const old = previous?.value;
-      const isSameSearch = previous?.source.search === search;
-      const canStandIn =
-        isSameSearch || (search !== '' && old !== undefined && old.products.length > 0);
-      return (canStandIn ? old : undefined) ?? this.remembered(pageNumber, search);
+      if (old?.search === search) return old;
+      if (search !== '' && old !== undefined && old.page.products.length > 0) return old;
+      const remembered = this.remembered(pageNumber, search);
+      return remembered && { page: remembered, search };
     },
+  });
+  protected readonly shownPage = computed(() => this.shownList()?.page);
+  /** The list still belongs to the search before this one. */
+  protected readonly isOutdated = computed(() => {
+    const shown = this.shownList();
+    return shown !== undefined && shown.search !== this.search();
   });
 
   /** While a search loads, the list is still the one before, so its count would be wrong. */
@@ -95,6 +103,16 @@ export class ProductListPage {
       .map((section) => ({ ...section, isOnlyOne: group !== undefined }));
   });
 
+  /** Without what is not in use, because a history entry keeps it. */
+  protected readonly listAddress = computed<ListAddress>(() => {
+    const group = this.shownGroup();
+    return {
+      ...(this.page() > 1 ? { page: this.page() } : {}),
+      ...(this.search() === '' ? {} : { search: this.search() }),
+      ...(group === undefined ? {} : { group: group.key }),
+    };
+  });
+
   constructor() {
     const title = inject(Title);
     effect(() => {
@@ -108,7 +126,6 @@ export class ProductListPage {
         this.lastPage.value = loaded;
       }
       this.lastPage.search = this.search();
-      this.lastPage.group = this.shownGroup();
     });
   }
 

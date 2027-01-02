@@ -198,6 +198,9 @@ describe('ProductListPage', () => {
         'Dairy and eggs 1: Butter',
         'Drinks 1: Kaffee',
       ]);
+      for (const section of page.querySelectorAll('section')) {
+        expect(section.getAttribute('aria-labelledby')).toBe(section.querySelector('h2')?.id);
+      }
     });
 
     it('says when no price is good and how many it cannot judge yet', async () => {
@@ -220,7 +223,6 @@ describe('ProductListPage', () => {
 
       expect(page.querySelector('h1')?.textContent).toBe('Dairy and eggs');
       expect(shownSections()).toEqual(['Dairy and eggs 1: Butter']);
-      expect(TestBed.inject(LastProductPage).group?.key).toBe('dairy-eggs');
     });
 
     it('shows the good prices alone', async () => {
@@ -230,6 +232,9 @@ describe('ProductListPage', () => {
 
       expect(page.querySelector('h1')?.textContent).toBe('Good prices right now');
       expect(shownSections()).toEqual(['Good prices right now: Kaffee']);
+      expect(shownText()).not.toContain('No products in this group');
+      expect(shownText()).not.toContain('on 26 Dec 2026');
+      expect(page.querySelector('h2')?.className).toBe('hidden-label');
     });
 
     it('offers all products when a group has none', async () => {
@@ -326,6 +331,18 @@ describe('ProductListPage', () => {
       );
     });
 
+    it('keeps the full list when the reader clears the search before it was answered', async () => {
+      await answerWith([butter([NORMAL_STORE])]);
+
+      fixture.componentRef.setInput('search', 'm');
+      fixture.detectChanges();
+      fixture.componentRef.setInput('search', '');
+      fixture.detectChanges();
+
+      expect(shownText()).toContain('Butter');
+      http.match(() => true);
+    });
+
     it('keeps the group on the way to the next page', async () => {
       show('dairy-eggs');
       await answerWith([butter([NORMAL_STORE])], { totalProducts: 101, totalPages: 2 });
@@ -355,12 +372,16 @@ describe('ProductListPage', () => {
       fixture.detectChanges();
     });
 
-    async function answerSearchWith(products: Product[], totalPages = 1): Promise<string> {
+    async function answerSearchWith(
+      products: Product[],
+      totalPages = 1,
+      totalProducts = products.length,
+    ): Promise<string> {
       http.expectOne('/api/products?page=0&size=100&search=milch').flush({
         products,
         page: 0,
         size: 100,
-        totalProducts: products.length,
+        totalProducts,
         totalPages,
       });
       await fixture.whenStable();
@@ -393,6 +414,24 @@ describe('ProductListPage', () => {
       expect(page.querySelector('[role=status]')).toBe(status);
       expect(status?.textContent).toBe('1 product');
       expect(page.querySelector('section')?.className).toBe('');
+    });
+
+    it('counts all results, not only those on the page', async () => {
+      const text = await answerSearchWith([butter([])], 2, 137);
+
+      expect(text).toContain('137 products');
+    });
+
+    it('offers no page links of the last search while the next one loads', async () => {
+      await answerSearchWith([butter([])], 2);
+      expect(pageLinks()).not.toEqual([]);
+
+      fixture.componentRef.setInput('search', 'käse');
+      fixture.detectChanges();
+
+      expect(shownText()).toContain('Butter');
+      expect(pageLinks()).toEqual([]);
+      http.match(() => true);
     });
 
     it('keeps the search on the way back from a later page', async () => {

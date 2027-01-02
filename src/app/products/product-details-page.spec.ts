@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import {
   HttpTestingController,
   provideHttpClientTesting,
@@ -5,7 +6,6 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { LastProductPage } from './last-product-page';
 import { NationalTrend, ProductDetails, StoreDetails } from './product';
 import { ProductDetailsPage } from './product-details-page';
 
@@ -194,27 +194,6 @@ describe('ProductDetailsPage', () => {
     expect(document.title).toBe('Butter | Pricer');
   });
 
-  it.each([
-    [0, '/'],
-    [1, '/?page=2'],
-  ])('leads back to the page of the list the reader came from (%i)', async (listPage, href) => {
-    await answerWith([]);
-    TestBed.inject(LastProductPage).value = {
-      products: [],
-      page: listPage,
-      size: 20,
-      totalProducts: 50,
-      totalPages: 3,
-    };
-
-    const next = TestBed.createComponent(ProductDetailsPage);
-    next.componentRef.setInput('slug', 'milk');
-    next.detectChanges();
-
-    expect((next.nativeElement as HTMLElement).querySelector('a')?.getAttribute('href')).toBe(href);
-    http.expectOne('/api/products/milk');
-  });
-
   it('leads to all products when the reader came from no list', async () => {
     await answerWith([]);
 
@@ -223,33 +202,21 @@ describe('ProductDetailsPage', () => {
     expect(back?.getAttribute('href')).toBe('/');
   });
 
-  it('leads back to the group the reader came from', async () => {
+  it.each([
+    [{ page: 3 }, 'All products', '/?page=3'],
+    [{ group: 'dairy-eggs' }, 'Dairy and eggs', '/?group=dairy-eggs'],
+    [{ search: 'milch', page: 2 }, 'Back to the results', '/?page=2&search=milch'],
+  ])('leads back to the list the reader came from: %j', async (list, name, href) => {
     await answerWith([]);
-    TestBed.inject(LastProductPage).group = { key: 'dairy-eggs', title: 'Dairy and eggs' };
+    vi.spyOn(TestBed.inject(Location), 'getState').mockReturnValue({ list });
 
     const next = TestBed.createComponent(ProductDetailsPage);
     next.componentRef.setInput('slug', 'milk');
     next.detectChanges();
 
     const back = (next.nativeElement as HTMLElement).querySelector('a');
-    expect(back?.textContent).toBe('Dairy and eggs');
-    expect(back?.getAttribute('href')).toBe('/?group=dairy-eggs');
-    http.expectOne('/api/products/milk');
-  });
-
-  it('leads back to the results the reader came from', async () => {
-    await answerWith([]);
-    const last = TestBed.inject(LastProductPage);
-    last.search = 'milch';
-    last.value = { products: [], page: 1, size: 100, totalProducts: 101, totalPages: 2 };
-
-    const next = TestBed.createComponent(ProductDetailsPage);
-    next.componentRef.setInput('slug', 'milk');
-    next.detectChanges();
-
-    const back = (next.nativeElement as HTMLElement).querySelector('a');
-    expect(back?.textContent).toBe('Back to the results');
-    expect(back?.getAttribute('href')).toBe('/?page=2&search=milch');
+    expect(back?.textContent).toBe(name);
+    expect(back?.getAttribute('href')).toBe(href);
     http.expectOne('/api/products/milk');
   });
 

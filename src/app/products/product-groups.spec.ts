@@ -78,7 +78,7 @@ describe('product groups', () => {
     const products = [
       product('good', 'obst', 'GOOD_PRICE'),
       lowest('lowest', 10),
-      lowest('a-cent-below', 0.4),
+      lowest('not-quite', 9.9),
       lowest('unknown', null),
       product('higher', 'obst', 'HIGHER_THAN_USUAL'),
       product('no-store', 'obst'),
