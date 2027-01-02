@@ -41,6 +41,14 @@ describe('PriceChart', () => {
     return slider().getAttribute('aria-valuetext');
   }
 
+  /** With the class that hides a date where there is no room for it. */
+  function shownDates(): string[] {
+    return [...element.querySelectorAll('.date')].map((date) => {
+      const role = date.className.replace('date', '').trim();
+      return date.textContent + (role ? ` (${role})` : '');
+    });
+  }
+
   function pressKeyTo(position: number): void {
     slider().value = String(position);
     slider().dispatchEvent(new Event('input'));
@@ -88,13 +96,28 @@ describe('PriceChart', () => {
     expect(find('.usual').style.bottom).toBe('92%');
   });
 
-  it('shows the first and the last date', () => {
+  it('marks the first and the last date of a short history', () => {
     draw(HISTORY);
 
-    expect([...find('.ends').children].map((end) => end.textContent)).toEqual([
+    expect(shownDates()).toEqual(['1 Dec 2026', '5 Dec 2026']);
+  });
+
+  it('marks dates between them in a longer one, in the middle of their day', () => {
+    draw([HISTORY[0], { ...HISTORY[3], observedOn: '2026-12-10' }] as DailyPrice[]);
+
+    expect(shownDates()).toEqual([
       '1 Dec 2026',
-      '5 Dec 2026',
+      '3 Dec (spare)',
+      '6 Dec (middle)',
+      '8 Dec (spare)',
+      '10 Dec 2026',
     ]);
+    const placesOf = (selector: string) =>
+      [...element.querySelectorAll<HTMLElement>(selector)].map((mark) =>
+        Math.round(parseFloat(mark.style.getPropertyValue('--place'))),
+      );
+    expect(placesOf('.tick')).toEqual([5, 25, 55, 75, 95]);
+    expect(placesOf('.date')).toEqual(placesOf('.tick'));
   });
 
   it('explains only what the drawing contains', () => {

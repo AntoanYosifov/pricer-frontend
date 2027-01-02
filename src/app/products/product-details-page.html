@@ -13,7 +13,7 @@
           <h2>{{ store.retailerName }}</h2>
           &ngsp;
           <p class="latest">
-            <app-store-price [store]="store" />
+            <app-store-price [store]="store" [unitType]="product.value().unitType" />
             @if (store.badge.usualPrice !== null) {
               &ngsp;<span class="usual">
                 Usual price: {{ store.badge.usualPrice | currency: 'EUR' }}
@@ -32,6 +32,10 @@
           <div class="panel history">
             <h3>Price history at {{ store.retailerName }}</h3>
             @if (store.chart; as chart) {
+              <p class="span">
+                {{ chart.days[0]?.observedOn | date: 'd MMM y' }} to
+                {{ chart.days.at(-1)?.observedOn | date: 'd MMM y' }}
+              </p>
               <app-price-chart
                 [chart]="chart"
                 [usualPrice]="store.badge.usualPrice"

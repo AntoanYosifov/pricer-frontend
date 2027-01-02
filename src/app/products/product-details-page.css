@@ -52,6 +52,11 @@ h3 {
   color: var(--ink-soft);
 }
 
+.span {
+  margin-top: -1rem;
+  color: var(--ink-soft);
+}
+
 .shop {
   margin-top: auto;
 }

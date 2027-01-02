@@ -13,12 +13,16 @@ export interface Badge {
   percentBelowUsual: number | null;
 }
 
+export type UnitType = 'WEIGHT' | 'VOLUME' | 'PIECE';
+
 export interface StorePrice {
   retailerCode: string;
   retailerName: string;
   url: string | null;
   /** Null with a date: unavailable that day. Null without a date: no recent observation. */
   price: number | null;
+  /** For 1 kg, 1 litre or 1 piece, whichever the product's unitType says. Null when the store gives none. */
+  unitPrice: number | null;
   observedOn: string | null;
   badge: Badge;
 }
@@ -27,7 +31,7 @@ export interface Product {
   slug: string;
   name: string;
   category: string;
-  unitType: 'WEIGHT' | 'VOLUME' | 'PIECE';
+  unitType: UnitType;
   stores: StorePrice[];
 }
 

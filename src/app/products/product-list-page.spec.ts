@@ -10,6 +10,7 @@ const NORMAL_STORE: StorePrice = {
   retailerName: 'SPAR',
   url: 'https://shop.example/butter',
   price: 1.5,
+  unitPrice: null,
   observedOn: '2026-12-26',
   badge: { type: 'NORMAL', usualPrice: 1.55, percentBelowUsual: 3.2 },
 };
@@ -82,6 +83,22 @@ describe('ProductListPage', () => {
     expect(text).not.toContain('on 26 Dec 2026');
   });
 
+  it.each([
+    ['WEIGHT', '€1.50 €7.64 per kg Around its normal price'],
+    ['VOLUME', '€1.50 €7.64 per litre Around its normal price'],
+    ['PIECE', '€1.50 €7.64 each Around its normal price'],
+  ] as const)('compares pack sizes for %s', async (unitType, shown) => {
+    const store = { ...NORMAL_STORE, unitPrice: 7.64 };
+
+    expect(await answerWith([{ ...butter([store]), unitType }])).toContain(shown);
+  });
+
+  it('shows no second price for a unit the backend adds later', async () => {
+    const product = { ...butter([{ ...NORMAL_STORE, unitPrice: 7.64 }]), unitType: 'LENGTH' };
+
+    expect(await answerWith([product as unknown as Product])).not.toContain('7.64');
+  });
+
   it('links the name to the details of that product', async () => {
     await answerWith([butter([NORMAL_STORE]), { ...butter([]), slug: 'milk', name: 'Milch' }]);
 
@@ -98,6 +115,7 @@ describe('ProductListPage', () => {
       retailerName: 'BILLA',
       url: 'https://billa.example/butter',
       price: 1.79,
+      unitPrice: null,
       observedOn: '2026-12-25',
       badge: { type: 'HIGHER_THAN_USUAL', usualPrice: 1.5, percentBelowUsual: -19.3 },
     };

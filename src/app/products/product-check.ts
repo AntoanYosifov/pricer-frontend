@@ -64,6 +64,7 @@ const storePriceChecks: Record<keyof StorePrice, Check> = {
   retailerName: text,
   url: orNull(text),
   price: orNull(number),
+  unitPrice: orNull(number),
   observedOn: orNull(isoDate),
   badge: fieldsOf<Badge>({
     // Any text: a badge type the backend adds later has its own neutral label.

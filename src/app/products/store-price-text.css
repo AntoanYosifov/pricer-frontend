@@ -10,6 +10,11 @@
   letter-spacing: -0.02em;
 }
 
+.unit {
+  grid-area: unit;
+  font-size: 0.875rem;
+}
+
 .when {
   grid-area: when;
   justify-self: start;

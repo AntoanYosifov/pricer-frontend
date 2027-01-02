@@ -1,4 +1,4 @@
-import { nearestDay, toChartDays, toLinePath } from './price-chart-days';
+import { nearestDay, toChartDays, toDateMarks, toLinePath } from './price-chart-days';
 import { DailyPrice } from './product';
 
 function day(observedOn: string, price: number | null) {
@@ -105,5 +105,34 @@ describe('nearestDay', () => {
 
     expect(nearestDay(days, 2)?.day).toBe(0);
     expect(nearestDay(days, 5)?.day).toBe(7);
+  });
+});
+
+describe('toDateMarks', () => {
+  function marksFor(first: string, last: string): string[] {
+    const chart = toChartDays(
+      [
+        { observedOn: first, price: 1, onPromotion: null },
+        { observedOn: last, price: 2, onPromotion: null },
+      ],
+      null,
+    );
+    return chart === null
+      ? []
+      : toDateMarks(chart).map(({ day, date }) => `${String(day)} ${date}`);
+  }
+
+  it('spreads five dates evenly, also over the turn of the year and the end of summer time', () => {
+    expect(marksFor('2026-10-05', '2027-01-02')).toEqual([
+      '0 2026-10-05',
+      '22 2026-10-27',
+      '45 2026-11-19',
+      '67 2026-12-11',
+      '89 2027-01-02',
+    ]);
+  });
+
+  it('marks no day twice in a short history', () => {
+    expect(marksFor('2026-12-01', '2026-12-02')).toEqual(['0 2026-12-01', '1 2026-12-02']);
   });
 });

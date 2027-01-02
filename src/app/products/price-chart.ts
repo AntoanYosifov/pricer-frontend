@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
-import { ChartDay, ChartDays, nearestDay, toLinePath } from './price-chart-days';
+import { ChartDay, ChartDays, nearestDay, toDateMarks, toLinePath } from './price-chart-days';
 
 /** One store's prices by date. The reader moves the marker by mouse, touch or arrow keys. */
 @Component({
@@ -30,6 +30,7 @@ export class PriceChart {
     return lowest !== null && this.marked().price === lowest.price;
   });
   protected readonly line = computed(() => toLinePath(this.chart().days));
+  protected readonly dateMarks = computed(() => toDateMarks(this.chart()));
   protected readonly hasPromotion = computed(() =>
     this.chart().days.some(({ onPromotion }) => onPromotion === true),
   );

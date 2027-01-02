@@ -14,6 +14,7 @@ const PAGE: ProductPage = {
           retailerName: 'SPAR',
           url: 'https://shop.example/butter',
           price: 1.5,
+          unitPrice: 6,
           observedOn: '2026-12-26',
           badge: { type: 'GOOD_PRICE', usualPrice: 1.9, percentBelowUsual: 21.1 },
         },
@@ -38,11 +39,11 @@ describe('toProductPage', () => {
 
   it('accepts null where the backend may send it', () => {
     const text = JSON.stringify(PAGE).replace(
-      /"(url|price|observedOn|usualPrice|percentBelowUsual)":("[^"]*"|[\d.]+)/g,
+      /"(url|price|unitPrice|observedOn|usualPrice|percentBelowUsual)":("[^"]*"|[\d.]+)/g,
       '"$1":null',
     );
 
-    expect(text.match(/null/g)).toHaveLength(5);
+    expect(text.match(/null/g)).toHaveLength(6);
     expect(() => toProductPage(JSON.parse(text))).not.toThrow();
   });
 
@@ -61,6 +62,7 @@ describe('toProductPage', () => {
     ['retailerName', 'answer.products[0].stores[0].retailerName'],
     ['url', 'answer.products[0].stores[0].url'],
     ['price', 'answer.products[0].stores[0].price'],
+    ['unitPrice', 'answer.products[0].stores[0].unitPrice'],
     ['observedOn', 'answer.products[0].stores[0].observedOn'],
     ['badge', 'answer.products[0].stores[0].badge'],
     ['type', 'answer.products[0].stores[0].badge.type'],
@@ -103,6 +105,7 @@ describe('toProductPage', () => {
     ['retailerName', null],
     ['price', '1.5'],
     ['price', true],
+    ['unitPrice', '6.00'],
     ['observedOn', '26.12.2026'],
     ['observedOn', '20261226'],
     ['badge', null],
@@ -139,6 +142,7 @@ describe('toProductDetails', () => {
         retailerName: 'SPAR',
         url: 'https://shop.example/butter',
         price: 1.5,
+        unitPrice: 6,
         observedOn: '2026-12-26',
         badge: { type: 'GOOD_PRICE', usualPrice: 1.9, percentBelowUsual: 21.1 },
         history: [

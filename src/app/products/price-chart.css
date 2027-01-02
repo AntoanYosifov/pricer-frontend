@@ -1,4 +1,5 @@
 :host {
+  container-type: inline-size;
   display: block;
 }
 
@@ -136,13 +137,61 @@ input {
   outline-offset: 3px;
 }
 
-.ends {
+/*
+ * The room decides how many dates there are, so they never run into each other. It is measured in em: larger text
+ * needs more of it. Without room only the first and the last one stay, and may wrap.
+ */
+.dates {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
+  gap: 0 1rem;
   justify-content: space-between;
-  margin-top: 0.5rem;
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ink-soft);
+}
+
+.tick,
+.middle,
+.spare {
+  display: none;
+}
+
+/* One grid cell for all dates: each slides to its place, and never past the ends. */
+@container (width >= 18em) {
+  .dates {
+    display: grid;
+    grid-template-columns: 100%;
+    justify-items: start;
+  }
+
+  .tick {
+    position: absolute;
+    top: 0;
+    left: var(--place);
+    display: block;
+    width: 1px;
+    height: 0.5rem;
+    background: var(--ink-soft);
+  }
+
+  .date {
+    position: relative;
+    left: var(--place);
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    translate: calc(-1 * var(--place));
+  }
+
+  .middle {
+    display: block;
+  }
+}
+
+@container (width >= 36em) {
+  .spare {
+    display: block;
+  }
 }
 
 .key {

@@ -14,6 +14,7 @@ const SPAR: StoreDetails = {
   retailerName: 'SPAR',
   url: 'https://shop.example/butter',
   price: 1.5,
+  unitPrice: null,
   observedOn: '2026-12-26',
   badge: { type: 'GOOD_PRICE', usualPrice: 1.9, percentBelowUsual: 21.1 },
   history: [
@@ -110,6 +111,10 @@ describe('ProductDetailsPage', () => {
     );
   });
 
+  it('shows the price per kg below the price', async () => {
+    expect(await answerWith([{ ...SPAR, unitPrice: 6 }])).toContain('€1.50 €6.00 per kg on 26 Dec');
+  });
+
   it('shows the history, newest first, with unavailable days and unknown promotions', async () => {
     await answerWith([SPAR]);
 
@@ -143,6 +148,7 @@ describe('ProductDetailsPage', () => {
       retailerName: 'BILLA',
       url: 'https://billa.example/butter',
       price: 1.79,
+      unitPrice: null,
       observedOn: '2026-12-24',
       badge: { type: 'HIGHER_THAN_USUAL', usualPrice: 1.45, percentBelowUsual: -23.4 },
       history: [{ observedOn: '2026-12-24', price: 1.79, onPromotion: false }],
