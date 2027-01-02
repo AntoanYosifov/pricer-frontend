@@ -8,7 +8,8 @@ describe('badgeLabel', () => {
     ['GOOD_PRICE', 20.6, 'Good price, 21% below usual'],
     ['GOOD_PRICE', null, 'Good price'],
     ['NORMAL', 3, 'Around its normal price'],
-    ['HIGHER_THAN_USUAL', -15, 'Higher than usual'],
+    ['HIGHER_THAN_USUAL', -19.6, '20% above usual'],
+    ['HIGHER_THAN_USUAL', null, 'Higher than usual'],
     ['STILL_LEARNING', null, 'Still learning this price'],
     ['NO_CURRENT_PRICE', null, "Can't judge this price"],
   ])('%s with %s percent reads "%s"', (type, percentBelowUsual, label) => {

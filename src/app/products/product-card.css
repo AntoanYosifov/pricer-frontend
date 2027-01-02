@@ -1,0 +1,63 @@
+:host {
+  display: block;
+  position: relative;
+  padding: 1rem 1.25rem;
+  background: var(--panel-raised);
+  border-radius: 1.25rem;
+}
+
+:host(:hover) {
+  background: #fff;
+}
+
+h3 {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+h3 a {
+  text-decoration: none;
+}
+
+/* The whole card opens the product. */
+h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+}
+
+h3 a:focus-visible {
+  outline: none;
+}
+
+h3 a:focus-visible::after {
+  outline: 3px solid var(--ink);
+}
+
+.store {
+  /* Very large text: the price leaves room for the store's name. */
+  --price-size: min(1.75rem, 10vw);
+
+  display: grid;
+  grid-template-areas:
+    'retailer price'
+    'when badge';
+  grid-template-columns: 1fr minmax(0, auto);
+  gap: 0.375rem 0.75rem;
+  align-items: center;
+  justify-items: end;
+  margin-top: 0.25rem;
+  text-align: right;
+}
+
+.retailer {
+  grid-area: retailer;
+  justify-self: start;
+  text-align: left;
+}
+
+.note {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+}

@@ -1,8 +1,6 @@
 <main>
   <p>
-    <a class="pill" routerLink="/" [queryParams]="listPage">{{
-      cameFromSearch ? 'Back to the results' : 'All products'
-    }}</a>
+    <a class="pill" routerLink="/" [queryParams]="listPage">{{ listName }}</a>
   </p>
   <h1>{{ product.hasValue() ? product.value().name : 'Product' }}</h1>
 
