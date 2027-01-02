@@ -24,6 +24,8 @@ describe('App', () => {
     TestBed.inject(HttpTestingController).expectOne(`/api/products?page=${String(page)}&size=100`);
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toBe('Is now a good time to buy?');
+    expect(element.querySelector('header input[type=search]')).not.toBeNull();
+    expect(element.querySelector('header a')?.getAttribute('aria-label')).toContain('Pricer');
   });
 
   it('at /products/butter loads that product', async () => {

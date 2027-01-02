@@ -42,6 +42,8 @@ export class ProductSearch {
   protected search(text: string): void {
     const wasSearching = this.searchInAddress() !== '';
     this.text.set(text);
+    // A space alone is no search, and no reason to leave the page.
+    if (text.trim() === '' && !wasSearching) return;
     void this.router.navigate(['/'], {
       queryParams: text.trim() === '' ? {} : { search: text },
       // One step back leaves the search, not one letter of it.

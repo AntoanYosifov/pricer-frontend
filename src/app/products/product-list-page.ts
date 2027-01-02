@@ -38,8 +38,11 @@ export class ProductListPage {
 
   constructor() {
     effect(() => {
-      if (!this.productPage.hasValue()) return;
-      this.lastPage.value = this.productPage.value();
+      const loaded = this.productPage.hasValue() ? this.productPage.value() : undefined;
+      // A search counts as soon as it is made: its results may still be on the way when the reader opens a product.
+      if (loaded !== undefined || this.lastPage.search !== this.search()) {
+        this.lastPage.value = loaded;
+      }
       this.lastPage.search = this.search();
     });
   }
@@ -56,6 +59,7 @@ export class ProductListPage {
 }
 
 /** A search for nothing but spaces is no search. */
-function toSearch(text: string | undefined): string {
-  return text?.trim() ?? '';
+function toSearch(text: unknown): string {
+  // An address with two searches gives a list.
+  return typeof text === 'string' ? text.trim() : '';
 }

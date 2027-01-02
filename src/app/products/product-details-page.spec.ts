@@ -217,7 +217,9 @@ describe('ProductDetailsPage', () => {
 
   it('leads back to the results the reader came from', async () => {
     await answerWith([]);
-    TestBed.inject(LastProductPage).search = 'milch';
+    const last = TestBed.inject(LastProductPage);
+    last.search = 'milch';
+    last.value = { products: [], page: 1, size: 100, totalProducts: 101, totalPages: 2 };
 
     const next = TestBed.createComponent(ProductDetailsPage);
     next.componentRef.setInput('slug', 'milk');
@@ -225,7 +227,7 @@ describe('ProductDetailsPage', () => {
 
     const back = (next.nativeElement as HTMLElement).querySelector('a');
     expect(back?.textContent).toBe('Back to the results');
-    expect(back?.getAttribute('href')).toBe('/?search=milch');
+    expect(back?.getAttribute('href')).toBe('/?page=2&search=milch');
     http.expectOne('/api/products/milk');
   });
 

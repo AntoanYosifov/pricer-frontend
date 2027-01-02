@@ -2,21 +2,22 @@
   @if (search() === '') {
     <h1>Is now a good time to buy?</h1>
     <p class="lead">
-      We check everyday products at SPAR in Austria every day and tell you when a price is unusually
+      We track the prices of everyday products at SPAR in Austria and tell you when one is unusually
       good.
     </p>
+    @if (productPage.isLoading()) {
+      <p class="loading" role="status">Loading prices…</p>
+    }
   } @else {
     <h1 class="results">Results for “{{ search() }}”</h1>
-    @if (shownPage(); as current) {
-      @let found = current.totalProducts;
+    <!-- While it loads, the list below is still the one before, so its count would be wrong here. -->
+    @if (productPage.isLoading()) {
+      <p class="lead" role="status">Searching…</p>
+    } @else if (shownPage(); as current) {
       <p class="lead" role="status">
-        {{ found === 1 ? '1 product' : found + ' products' }}
+        {{ current.totalProducts === 1 ? '1 product' : current.totalProducts + ' products' }}
       </p>
     }
-  }
-
-  @if (productPage.isLoading()) {
-    <p class="loading" role="status">Loading prices…</p>
   }
 
   @if (shownPage(); as current) {
@@ -45,7 +46,7 @@
             This page doesn't exist.
             <a routerLink="/" [queryParams]="{ search: search() || null }">Go to the first page</a>
           } @else if (search() !== '') {
-            No product has this name. Product names are in German, such as Milch or Käse.
+            Nothing found. Product names are in German, such as Milch or Käse.
             <a routerLink="/">Show all products</a>
           } @else {
             No products yet

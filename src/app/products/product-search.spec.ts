@@ -63,6 +63,23 @@ describe('ProductSearch', () => {
     });
   });
 
+  it('stays on the page when the reader types only a space', async () => {
+    await type(' ');
+
+    expect(address()).toBe('/products/butter');
+  });
+
+  it('closes the keyboard on Enter and never reloads the page', () => {
+    document.body.append(fixture.nativeElement as HTMLElement);
+    field.focus();
+    const submit = new Event('submit', { cancelable: true });
+
+    field.form?.dispatchEvent(submit);
+
+    expect(submit.defaultPrevented).toBe(true);
+    expect(document.activeElement).not.toBe(field);
+  });
+
   it('keeps a space the reader just typed', async () => {
     await type('rote ');
 

@@ -2,6 +2,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Badge, Product, ProductPage, StorePrice } from './product';
+import { LastProductPage } from './last-product-page';
 import { ProductListPage } from './product-list-page';
 
 const NORMAL_STORE: StorePrice = {
@@ -196,11 +197,46 @@ describe('ProductListPage', () => {
       expect(text).toContain('Vollmilch');
     });
 
+    it('claims no count before the answer is there', async () => {
+      await answerSearchWith([butter([]), { ...butter([]), slug: 'milk' }]);
+      fixture.componentRef.setInput('search', 'käse');
+      fixture.detectChanges();
+
+      expect(page.querySelector('[role=status]')?.textContent).toBe('Searching…');
+      expect(shownText()).not.toContain('2 products');
+      expect(TestBed.inject(LastProductPage).search).toBe('käse');
+
+      http
+        .expectOne((request) => request.params.get('search') === 'käse')
+        .flush({ products: [butter([])], page: 0, size: 100, totalProducts: 1, totalPages: 1 });
+      await fixture.whenStable();
+      expect(page.querySelector('[role=status]')?.textContent.trim()).toBe('1 product');
+    });
+
+    it('keeps the search on the way back from a later page', async () => {
+      fixture.componentRef.setInput('page', '2');
+      fixture.detectChanges();
+      const second = { page: 1, size: 100, totalProducts: 101, totalPages: 2 };
+      http
+        .expectOne('/api/products?page=1&size=100&search=milch')
+        .flush({ ...second, products: [butter([])] });
+      await fixture.whenStable();
+      expect(pageLinks()).toEqual([['Previous', '/?page=1&search=milch']]);
+
+      fixture.componentRef.setInput('page', '3');
+      fixture.detectChanges();
+      http
+        .expectOne('/api/products?page=2&size=100&search=milch')
+        .flush({ ...second, page: 2, products: [] });
+      await fixture.whenStable();
+      expect(page.querySelector('li a')?.getAttribute('href')).toBe('/?search=milch');
+    });
+
     it('offers all products when nothing was found', async () => {
       const text = await answerSearchWith([]);
 
       expect(text).toContain('0 products');
-      expect(text).toContain('No product has this name');
+      expect(text).toContain('Nothing found');
       expect(page.querySelector('li a')?.getAttribute('href')).toBe('/');
     });
 
@@ -222,6 +258,13 @@ describe('ProductListPage', () => {
       expect(open).toHaveLength(1);
       open[0]?.flush({ products: [], page: 0, size: 100, totalProducts: 0, totalPages: 0 });
     });
+  });
+
+  it('treats an address with two searches as one without', async () => {
+    fixture.componentRef.setInput('search', ['milch', 'butter']);
+    fixture.detectChanges();
+
+    expect(await answerWith([butter([])])).toContain('Is now a good time to buy?');
   });
 
   it('needs no page links when everything fits on one page', async () => {
